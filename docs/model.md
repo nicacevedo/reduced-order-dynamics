@@ -1,6 +1,6 @@
 # Data center reduced-order dynamics
 
-**Model specification v4 | 2026-12-17**
+**Model specification v5 | 2026-12-17**
 
 ## 0. Scope and recommended starting model
 
@@ -13,7 +13,7 @@ Start with the simplest closed, physically feasible model:
 3. Use exact held-input scalar dynamics or fixed-flow delay weights when justified. For changing flow, use conservative mixed volumes in optimization or fluid parcels in simulation. Do not use a free fractional lag of IT power to represent controllable cooling.
 4. Define actual local controls, solve the closed model, then derive a tractable scheduling approximation from joint feasible operating points. Replay candidate schedules against the original model.
 
-The default architecture is contained air-cooled IT, CRAH coils, a chilled-water (CHW) circuit, water-cooled chillers, a condenser-water (CW) circuit and a wet tower. Independent modules extend it to direct liquid cooling, dry/hybrid rejection, integrated or exclusive economization, and storage. Only enable installed equipment and physically possible connections. The [reference case](reference_case.md) is a synthetic, reproducible positive-flow plant; the [dynamics checks](../tests/test_dynamics.py) verify individual mathematical operators. Neither constitutes validation of an actual facility. This specification is ready as a basis for research model construction, not a certified controller or fully implemented universal plant.
+The default architecture is contained air-cooled IT, CRAH coils, a chilled-water (CHW) circuit, water-cooled chillers, a condenser-water (CW) circuit and a wet tower. Independent modules extend it to direct liquid cooling, dry/hybrid rejection, integrated or exclusive economization, and storage. Only enable installed equipment and physically possible connections. The [reference case](reference_case.md) is a synthetic, reproducible positive-flow plant; the [dynamics checks](../tests/test_dynamics.py) verify individual mathematical operators. The [F1 simulator](../dc_simulator.py) additionally couples optional header and solid states to attained operating points and integrates resources chronologically. Its scope and tested branches are in the [implementation plan](implementation_plan.md). None constitutes validation of an actual facility. This specification is ready as a basis for research model construction, not a certified controller or fully implemented universal plant.
 
 ### 0.1 Notation and conventions
 
@@ -84,7 +84,7 @@ Define $t_k=k\Delta t$. Select dynamics for each topology and research question,
 
 Example only: 100 m³ CHW at 0.5 m³/s has 200 s nominal turnover and $C\approx418$ MJ/K. A 2 K swing stores 836 MJ, only 84 s of 10 MW load, but 28% of a five-minute 10 MW energy transfer. Thus hourly algebraic operation may be defensible, while finer transients may need retained states. This is not a site performance claim.
 
-Use three practical levels: **F1** nonlinear forward reference with necessary states and local controls; **F2** scheduling using discrete feasible operating points or validated local PWL maps and the same slow balances; **F3** short-horizon nonlinear supervisory optimization with explicit thermal states when material. A separate **F0** high-fidelity fast transient/spatial model is needed for failure ride-through. The first task is to close and validate F1, not optimize an incomplete physical model.
+Use three practical levels: **F1** nonlinear forward reference with necessary states and local controls; **F2** scheduling using discrete feasible operating points or validated local PWL maps and the same slow balances; **F3** short-horizon nonlinear supervisory optimization with explicit thermal states when material. A separate **F0** high-fidelity fast transient/spatial model is needed for failure ride-through. To validate an algebraic reduction, compare it against a matched F1 variant with plausible physical inventories switched on and identical forcing, controls and equipment maps. Use physical scales to select candidate states first; both variants still need external validation. Compare only supported modes. The first task is to close and validate F1, not optimize an incomplete physical model.
 
 ## 3. General reduced-order model
 
@@ -355,7 +355,7 @@ For **both** steady level and steady conservative solute with constant makeup qu
 $$
 F_{liq}=E/(CoC-1),\quad M=E\,CoC/(CoC-1),\quad B=E/(CoC-1)-D-L.
 $$
-Requires $CoC>1$ and nonnegative blowdown. Maximum allowed cycles is not necessarily the achieved value. Use dynamic chemistry for scheduling or variable/intermittent operation. Drift $D=d_{drift}\dot V_{circ}$ uses actual open/spray circulation and equipment rating. With upstream water treatment recovery $r$, raw withdrawal $M/r$, reject $M/r-M$; use treated concentration. Conductivity can proxy chemistry but scaling/corrosion/biological limits require actual treatment requirements [R5].
+Requires $CoC>1$ and nonnegative blowdown. Maximum allowed cycles is not necessarily the achieved value. Use dynamic chemistry for scheduling or variable/intermittent operation. At constant positive liquid loss, the held steady concentration is $c_{\infty}=c_M M/F_{liq}$; if it and the initial concentration are below the cap, fixed blowdown need not cause a violation. If above, the cap may be crossed depending on the initial state and time constant. A sampled blowdown policy can use forecast evaporation and measured tracer; clip to physical limits and check realized concentration. Drift $D=d_{drift}\dot V_{circ}$ uses actual open/spray circulation and equipment rating. With upstream water treatment recovery $r$, raw withdrawal $M/r$, reject $M/r-M$; use treated concentration. Conductivity can proxy chemistry but scaling/corrosion/biological limits require actual treatment requirements [R5].
 
 **Limits:** volume/basin level, nonnegative solute, $0\le Z\le c_{max}V$, makeup and blowdown flow, source/discharge allocation and chemistry/temperature limits including any within-step extrema.
 
@@ -407,7 +407,7 @@ or vendor electrical input map; for similar fan/pump conditions $\dot V\propto s
 
 ### 7.3 Local control and operating modes
 
-Simulation prescribes a policy $u_k=\pi(x_k,w_k)$ or commands; optimization respects the actual supervisory interface. If target attainable, solve target equality and actuator map; otherwise clamp actuator at the relevant physical bound and compute attained target. An upper-bound capacity map depending on attained temperature must be solved implicitly. For the narrow reference, reject unsupported setpoints rather than pretend to simulate failure; general simulator must implement lower/off and upper saturated branches and check safety. An actuator state can use (5) with commanded speed as forcing.
+Simulation prescribes a policy $u_k=\pi(x_k,w_k)$ or commands; optimization respects the actual supervisory interface. If target attainable, solve target equality and actuator map; otherwise clamp actuator at the relevant physical bound and compute attained target. An upper-bound capacity map depending on attained temperature must be solved implicitly. The setpoint-attaining regression rejects unsupported commands. The positive-flow F1 extension solves upper CRAH/evaporator and fan limits and installed bypass/overcool branches where the maps admit a solution. Tracking deviation is not necessarily a safety violation. Without CHW accumulation, evaporator capacity smaller than cooling load at commanded supply cannot close (2) at those setpoints. A different steady equilibrium may exist. Retain physical CHW/room states to study transients and stop outside map validity. Off/cycling/free-convection and failure branches require their own power, thermal and water maps, not extrapolation or a fabricated zero-duty state. An actuator state can use (5) with commanded speed as forcing.
 
 For binary $b_k$ use $b_k-b_{k-1}=v_k^{start}-v_k^{stop}$, with binary start/stop, sum at most one. Minimum on/off interval counts $L=\lceil t_{min}/\Delta t\rceil$ imply rolling sums of starts $\le b_k$, stops $\le1-b_k$ over the respective trailing $L$ intervals, including prior commitments. Carry residual commitments beyond horizon; model startup losses/ramp/availability and physical sequencing. Ramp command or actual rate as specified, e.g. $|u_k-u_{k-1}|\le r_u\Delta t$. For exclusive modes $\sum_m b_{m,k}\le1$. Duty-cycle fractions represent time in separate modes, not simultaneous independent heat fractions; valid only if physical switching, minimum runtime and intra-interval state effects are respected.
 
@@ -514,17 +514,17 @@ $$
 \sum_j\delta_{kj}=1,\quad c_{min}\delta_{kj}\le\chi_{kj}\le c_{max}\delta_{kj},\quad
 c_k=\sum_j\chi_{kj},\quad c_{k+1}=\sum_j(a_{kj}\chi_{kj}+\beta_{kj}\delta_{kj}).
 $$
-The selected $\chi_{kj}$ equals $c_k$ and the others are zero, so the linear formulation is exact for the held catalog flows, conservative tracer and constant volume. Do not interpolate these coefficients to represent arbitrary continuously varying flow. With continuous flows, scheduling may use a validated conservative solute upper bound with valid intra-interval lower $c^L_k$, $Z^{upper}_{k+1}=Z^{upper}_k+\Delta t(c_M M-c^L_kF_{liq})$ for exact held inflows, initialized above true mass, or bounded partitions/McCormick with replay. A provisional concentration or relaxed product is not a safety certificate. See [implementation plan](implementation_plan.md) for staged work.
+The selected $\chi_{kj}$ equals $c_k$ and the others are zero, so the linear formulation is exact for held catalog flows, conservative tracer and constant volume. An optional smaller factorized catalog separates blowdown only if evaporation is independent of that choice and liquid loss is independent of thermal choice (or grouped under fixed valid conditions); see the [implementation plan](implementation_plan.md). In Eq. (9), changing blowdown can affect heat and evaporation via liquid enthalpy and fan control. Dropping that coupling is an approximation, not exact simply because drift is fixed. Do not interpolate these coefficients to represent arbitrary continuously varying flow. With continuous flows, scheduling may use a validated conservative solute upper bound with valid intra-interval lower $c^L_k$, $Z^{upper}_{k+1}=Z^{upper}_k+\Delta t(c_M M-c^L_kF_{liq})$ for exact held inflows, initialized above true mass, or bounded partitions/McCormick with replay. A provisional concentration or relaxed product is not a safety certificate. See [implementation plan](implementation_plan.md) for staged work.
 
 ### 9.4 Verification gate before use
 
 1. Check conservation independently at each connected boundary and overall; include initial/final states and all resource streams.
 2. Check actual equation residual, units and domain, existence/ambiguity, initial conditions, positive flow/zero cases, and mode transitions.
-3. Compare exact/fine-step and reduced response to identical physical inputs at 5, 30, 60 min (fixed physical parameters); test fractional transport, stagnation, changing flows, temperature peaks and chemistry.
+3. Separate numerical grid consistency (identical forcing and commands), model reduction error (dynamic versus algebraic variant) and decision-policy resolution (different allowed command updates with the same physical disturbance trajectory). Test fractional transport, stagnation, changing flows, temperature peaks and chemistry. A constant-input exact chemistry semigroup test alone is not a thermal transient study.
 4. Evaluate energy, water, peak and temperature errors relative to intended tolerances; use held-out facility data or trusted detailed simulation before site prediction.
 5. Replay an optimization candidate with original equipment/controls, states, weather and limits; reject/refine infeasible or materially inaccurate schedules.
 
-A tiny numerical balance residual checks implemented equations, not predictive accuracy. Set quantitative tolerances by application and constraint margins; do not claim universal accuracy. The current repository contains operator and synthetic normal-plant checks, not an implemented full hybrid plant or validated optimization solver.
+A tiny numerical balance residual checks implemented equations, not predictive accuracy. Set quantitative tolerances by application and constraint margins; do not claim universal accuracy. The current repository contains operator, synthetic normal-plant and positive-flow coupled thermal replay checks including a load/setpoint/weather step, not an implemented full hybrid plant or validated optimization solver.
 
 ## Appendix A — Physical laws and specialized dynamics
 

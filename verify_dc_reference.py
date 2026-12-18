@@ -22,7 +22,9 @@ class Case:
     blow: float=5. # m3/h
 
 def root(fn,lo,hi,name):
-    if fn(lo)*fn(hi)>0: raise Infeasible(f'{name}: no bracketed root on [{lo}, {hi}]')
+    a,b=fn(lo),fn(hi)
+    if not np.isfinite(a) or not np.isfinite(b): raise Infeasible(f"{name}: unsupported bracket endpoints")
+    if a*b>0: raise Infeasible(f'{name}: no bracketed root on [{lo}, {hi}]')
     return brentq(fn,lo,hi,xtol=1e-10,rtol=1e-13)
 def ck(condition,label):
     if not condition: raise Infeasible(label)
@@ -92,7 +94,24 @@ def solve(c, *, concentration=C0, dt=DT, makeup_concentration=CM):
         if st is not None: break
         val=tower(ss,False)[0]
         if np.isfinite(val) and val<=0 and prevval>=0:
-            st=brentq(lambda x:tower(x,False)[0],prev,ss,xtol=1e-12,rtol=1e-13); break
+            if not np.isfinite(prevval):
+                # Approach the support boundary from a finite point; never pass
+                # an infinite endpoint into Brent or invent a penalty residual.
+                bad,good=prev,ss
+                for _ in range(30):
+                    mid=(bad+good)/2
+                    rmid=tower(mid,False)[0]
+                    if not np.isfinite(rmid): bad=mid
+                    elif rmid>=0:
+                        prev,prevval=mid,rmid
+                        break
+                    else: good=mid
+                if not np.isfinite(prevval): raise Infeasible("tower fan: no finite sign bracket found")
+            def finite_residual(x):
+                val=tower(x,False)[0]
+                if not np.isfinite(val): raise NumericalFailure('tower: unsupported point inside finite bracket')
+                return val
+            st=brentq(finite_residual,prev,ss,xtol=1e-12,rtol=1e-13); break
         prev,prevval=ss,val
     if st is None: raise Infeasible('tower fan: no supported setpoint root')
     _,(mda,tout,e,makeup,qa,pinch,req,avail)=tower(st); ptf=150000*st**3
@@ -101,7 +120,7 @@ def solve(c, *, concentration=C0, dt=DT, makeup_concentration=CM):
     ck(0<=c1<=.5,'chemistry cap')
     pd=1e5+.02*pit+3e-9*pit**2; pg=pit+pd+pfa+pchw+pcw+pch+ptf+1e5
     ck(pg<=16e6,'service cap')
-    # Evaluate every independent equation using full-precision solved values. Residual scales are fixed SI magnitudes.
+    # Evaluate the listed scalar defining equations using full-precision solved values. Residual scales are fixed SI magnitudes.
     rows=[]
     def res(name,lhs,rhs,scale): rows.append((name,lhs-rhs,abs(lhs-rhs)/scale))
     res('A1 IT power',pit,itp(tin),1e7);res('A2 server airflow',mit,itm(tin),1e3);res('A3 IT heat',qit,pit,1e7)

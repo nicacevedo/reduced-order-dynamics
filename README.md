@@ -1,19 +1,19 @@
 # Data center reduced-order dynamics
 
-A physical, topology-configurable energy–water model for evaluation, simulation, estimation and operational optimization on a chosen decision grid. **Current specification: v4.**
+A physical, topology-configurable energy–water model for evaluation, simulation, estimation and operational optimization on a chosen decision grid. **Current specification: v5.**
 
 ## Start here
 
-- [Model specification](docs/model.md) — general dynamics, all subsystem relationships and limits, physical derivations and assumptions.
-- [Synthetic reference case](docs/reference_case.md) — closed 10 MW air-cooled IT, water-cooled chiller and wet tower model, explicit parameters and results.
-- [Implementation and optimization plan](docs/implementation_plan.md) — first chronological simulator and finite-point MILP with exact switching chemistry.
-- [Revision 4 audit](docs/revision_notes_v4.md) and [historical revision 3 notes](docs/revision_notes_v3.md) — decisions, corrections and remaining limits.
+- [Model specification](docs/model.md) — general dynamics, subsystem relationships, constraints and physical derivations.
+- [Synthetic reference case](docs/reference_case.md) — original closed 10 MW setpoint-attaining chiller/wet-tower regression.
+- [Implementation and optimization plan](docs/implementation_plan.md) — coupled positive-flow F1 and finite-point MILP with exact held-flow chemistry.
+- [Revision 5 assessment](docs/revision_notes_v5.md), [revision 4 audit](docs/revision_notes_v4.md), [revision 3 notes](docs/revision_notes_v3.md) — review dispositions and limitations.
 
-The default is algebraic fast equipment with physical slow states. Decision interval and physical dynamics are separate. Model wet/dry and chiller/economizer branches only where installed and coupled by actual temperatures, flows and controls.
+Decision interval and physical time constants are independent. Retain physical inventories when they materially affect constraints or predictions; use actual installed topology and attainable local-control outputs.
 
 ## Reproduce the checks
 
-Python 3.12 tested; NumPy and SciPy are required for the plant and independent numerical tests. The dynamics module itself uses the standard library.
+Python 3.12 tested; NumPy and SciPy required. The dynamics module itself uses the standard library.
 
 ```sh
 python -m venv .venv
@@ -21,11 +21,14 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python verify_dc_reference.py
+python -m examples.dt_study
 ```
 
-- [rom_dynamics.py](rom_dynamics.py): dynamics, transport, inventories and chemistry operators.
-- [verify_dc_reference.py](verify_dc_reference.py): synthetic steady thermal plant with dynamic chemistry.
-- [Verification record](docs/verification.txt): 14 tests passed locally.
-- [Reference numerical results](docs/reference_check.txt): three solved points, one rejected command; max scaled residual approximately 3.42e-12.
+- [rom_dynamics.py](rom_dynamics.py): standalone dynamics, transport, inventories and chemistry operators.
+- [verify_dc_reference.py](verify_dc_reference.py): original synthetic steady thermal plant and exact held chemistry.
+- [dc_plant.py](dc_plant.py): supported attained-control operating points.
+- [dc_simulator.py](dc_simulator.py): chronological integration of optional header/solid states, tracer, timers and resource meters.
+- [Verification record](docs/verification.txt): 23 tests.
+- [Reference numerical results](docs/reference_check.txt) and [dynamic step study](docs/dt_study.txt): operating-point and thermal-transient comparisons.
 
-**Scope:** executable checks establish numerical consistency for stated reduced equations and reference cases, not field validation, a full hybrid simulator or a solved optimization problem. All synthetic plant coefficients must be replaced or justified for site-specific work. No universal accuracy or performance claim is made.
+**Scope:** Synthetic positive-flow baseline only. Off/free-convection/cycling, full hybrid plant, distributed pipe integration, annual validation and an implemented optimizer are outstanding. Tracking deviation does not automatically imply hard constraint violation; all map validity and resource limits must be checked. Numerical consistency is not site performance validation.

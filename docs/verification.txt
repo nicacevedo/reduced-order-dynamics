@@ -14,8 +14,17 @@ test_held_chemistry_at_three_time_steps (test_reference.ReferenceTests.test_held
 test_initial_chemistry_range (test_reference.ReferenceTests.test_initial_chemistry_range) ... ok
 test_operating_points (test_reference.ReferenceTests.test_operating_points) ... ok
 test_rejected_coil_command (test_reference.ReferenceTests.test_rejected_coil_command) ... ok
+test_algebraic_chronology (test_simulator.SimulatorTests.test_algebraic_chronology) ... ok
+test_blowdown_policy_and_factorization (test_simulator.SimulatorTests.test_blowdown_policy_and_factorization) ... ok
+test_commitments (test_simulator.SimulatorTests.test_commitments) ... ok
+test_control_branches (test_simulator.SimulatorTests.test_control_branches) ... ok
+test_dynamic_resolution_after_real_step (test_simulator.SimulatorTests.test_dynamic_resolution_after_real_step) ... ok
+test_dynamic_steady_and_shortfall (test_simulator.SimulatorTests.test_dynamic_steady_and_shortfall) ... ok
+test_installed_min_flow_bypass (test_simulator.SimulatorTests.test_installed_min_flow_bypass) ... ok
+test_legacy_regression (test_simulator.SimulatorTests.test_legacy_regression) ... ok
+test_unsupported_map_and_state (test_simulator.SimulatorTests.test_unsupported_map_and_state) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 0.654s
+Ran 23 tests in 25.557s
 
 OK
