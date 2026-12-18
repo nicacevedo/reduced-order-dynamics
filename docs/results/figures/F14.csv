@@ -1,0 +1,16 @@
+model,ref,false_feasibility,feasible,unknown,n,status
+WT0+CH0,WT1-sat+CH1,7,0,1,18,model
+WT0+CH0,WT1-braun+CH1,3,0,1,18,model
+WT0+CH0,WT2-poppe+CH1,5,1,1,18,model
+WT0+CH1,WT1-sat+CH1,8,0,1,18,model
+WT0+CH1,WT1-braun+CH1,5,0,1,18,model
+WT0+CH1,WT2-poppe+CH1,5,1,1,18,model
+WT1-sat+CH1,WT1-sat+CH1,0,0,0,0,model
+WT1-sat+CH1,WT1-braun+CH1,0,6,1,18,model
+WT1-sat+CH1,WT2-poppe+CH1,0,11,1,18,model
+WT1-braun+CH1,WT1-sat+CH1,15,2,1,18,model
+WT1-braun+CH1,WT1-braun+CH1,0,0,0,0,model
+WT1-braun+CH1,WT2-poppe+CH1,6,11,1,18,model
+WT2-poppe+CH1,WT1-sat+CH1,7,10,1,18,model
+WT2-poppe+CH1,WT1-braun+CH1,0,14,1,18,model
+WT2-poppe+CH1,WT2-poppe+CH1,0,0,0,0,model

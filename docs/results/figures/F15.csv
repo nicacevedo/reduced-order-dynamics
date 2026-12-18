@@ -1,0 +1,5 @@
+model,n,feasible,false feasibility,missed feasibility,correct exclusion,unknown,priced_regret_median,status
+WT0+CH1,54,1,18,32,0,3,0.005829127624085464,model
+WT1-sat+CH1,36,17,0,17,0,2,0.00047246625426768086,model
+WT1-braun+CH1,36,13,21,0,0,2,7.051644534600824e-06,model
+WT2-poppe+CH1,36,24,7,3,0,2,1.575031161851413e-05,model

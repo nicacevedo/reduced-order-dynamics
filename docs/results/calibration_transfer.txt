@@ -1,0 +1,9 @@
+Calibration transfer: match a simple model to Poppe in Houston, then use it in Phoenix and Golden.
+==============================================================================
+WUE consumption gap relative to Poppe (common hours), before -> after the Houston factor
+  const_10MW  WT0+CH1        factor 0.860  golden +15.7% ->  -0.5% (n=1445)  houston +16.2% ->  +0.0% (n=1752)  phoenix  -6.1% -> -19.2% (n=1752)
+  const_10MW  WT1-sat+CH1    factor 0.917  golden  +9.4% ->  +0.3% (n=1445)  houston  +9.0% ->  +0.0% (n=1752)  phoenix +28.4% -> +17.8% (n=1752)
+  const_10MW  WT1-braun+CH1  factor 1.056  golden  -4.7% ->  +0.7% (n=1445)  houston  -5.3% ->  -0.0% (n=1752)  phoenix  -4.0% ->  +1.4% (n=1752)
+  esif_shape  WT0+CH1        factor 0.879  golden +10.9% ->  -2.5% (n=1212)  houston +13.8% ->  +0.0% (n=1738)  phoenix -12.1% -> -22.7% (n=1733)
+  esif_shape  WT1-sat+CH1    factor 0.910  golden +10.9% ->  +1.0% (n=1162)  houston  +9.9% ->  +0.0% (n=1738)  phoenix +30.2% -> +18.5% (n=1733)
+  esif_shape  WT1-braun+CH1  factor 1.052  golden  -4.0% ->  +0.9% (n=1212)  houston  -4.9% ->  +0.0% (n=1738)  phoenix  -3.2% ->  +1.8% (n=1733)

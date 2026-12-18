@@ -1,0 +1,9 @@
+figure,L_per_kWh,boundary,quantity,origin,note,L_hi,status
+"Google, per AI text prompt",1.1,site,consumed,stated,"0.26 mL per prompt, converted by the operator's ≈1.1 L/kWh; flagged",,measured/model/stated (per row)
+"NREL ESIF, first year",0.7,site,consumed,metered,hybrid wet/dry; per IT kWh,,measured/model/stated (per row)
+"NREL ESIF, tower-only counterfactual",1.27,site,consumed,modeled,NREL/TP-2C00-72196,,measured/model/stated (per row)
+Visakhapatnam plan (3 TMC / 6.5 GW),1.49,site,unknown,stated,boundary and utilization unknown,,measured/model/stated (per row)
+"Rebuilt plant, 3 US cities, annual",1.46,site,consumed,modeled,withdrawal 1.95–2.50,1.87,measured/model/stated (per row)
+"Rebuilt plant, one hot hour, 4 tower models",1.83,site,consumed,modeled,35/24 °C,2.71,measured/model/stated (per row)
+"US data centers 2023, on site",0.375,site,consumed,modeled,66 billion L ÷ 176 TWh (LBNL 2024); per facility kWh,,measured/model/stated (per row)
+"US data centers 2023, power plants",4.545454545454546,grid,consumed,modeled,≈800 billion L ÷ 176 TWh; average grid factors; per facility kWh,,measured/model/stated (per row)

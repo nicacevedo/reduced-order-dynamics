@@ -14,6 +14,7 @@ import datetime as dt
 import math
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -27,8 +28,10 @@ from rod.plants.skeleton import Options, SkeletonPlant
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "docs" / "results"
 OUT = RES / "dashboard.html"
-HOURS = ROOT / "data" / "derived" / "skeleton_coverage_hours.csv.gz"
-STRIDE = 5
+DERIVED = ROOT / "data" / "derived"
+# D4: annual and peak numbers from the full year (stride 1) when it exists; stride 5 is the speed option
+_FULL = DERIVED / "skeleton_coverage_hours_full.csv.gz"
+HOURS, STRIDE = (_FULL, 1) if _FULL.exists() else (DERIVED / "skeleton_coverage_hours.csv.gz", 5)
 L_PER_KWH_LATENT = 1.484          # 3.6e6 / (rho_w h_fg), h_fg = 2.426 MJ/kg (~28 C), as in spec v7 eq. 11
 
 C1, C2, C3, C4, GRAY = "#257de0", "#f47230", "#00b894", "#f2a600", "#8a8a8a"
@@ -272,14 +275,16 @@ def annual_rows(H):
         cons = ((sol.e + sol.drift) * 3600).sum() * STRIDE      # m3
         wd = (sol.makeup * 3600).sum() * STRIDE
         share = {s: (d.status == s).mean() for s in STATUS}
-        out[site, load, cfg] = dict(n=n, it=it, pue=sol.p_facility.sum() / sol.p_it.sum() if it else np.nan,
+        it_all = d.p_it.clip(lower=0).sum()
+        it_uns = it_all - sol.p_it.sum()                      # IT energy in hours with no solution
+        out[site, load, cfg] = dict(n=n, it=it, it_unsolved=it_uns / it_all if it_all else np.nan, pue=sol.p_facility.sum() / sol.p_it.sum() if it else np.nan,
                                     cons=cons, wd=wd, wue_c=cons / it if it else np.nan,
                                     wue_w=wd / it if it else np.nan, share=share, sol=sol)
     return out
 
 
 def section_annual(H, A):
-    cfgs = list(dict.fromkeys(H.config))
+    cfgs = [c for c in dict.fromkeys(H.config) if c != "WT1-braun+CH0"]   # extra config only for F7
     # status bars
     stat = []
     for load in ("const_10MW", "esif_shape"):
@@ -298,9 +303,11 @@ def section_annual(H, A):
             trs.append([SITE_NAME[site].split(" (")[0], f"<b>{c}</b>" if c == HEADLINE else c,
                         f(a["pue"], 3), f(a["wue_c"]), f(a["wue_w"]), f"{a['share']['ok']:.0%}",
                         f"{a['share']['limited']:.0%}", f"{a['share']['unsupported'] + a['share']['failed']:.0%}",
-                        f(b["pue"], 3), f(b["wue_c"]), f(b["wue_w"]), f"{b['share']['ok']:.0%}"])
+                        f"{a['it_unsolved']:.0%}",
+                        f(b["pue"], 3), f(b["wue_c"]), f(b["wue_w"]), f"{b['share']['ok']:.0%}",
+                        f"{b['it_unsolved']:.0%}"])
     totals = table(["site", "configuration", "PUE", "WUE cons", "WUE wd", "ok", "limited", "unsupp.",
-                    "PUE", "WUE cons", "WUE wd", "ok"], trs, "num small")
+                    "IT kWh unsolved", "PUE", "WUE cons", "WUE wd", "ok", "IT kWh unsolved"], trs, "num small")
 
     # same-hours comparison (hours solved by all five CH0/CH1 configurations)
     same = ["WT0+CH0", "WT0+CH1", "WT1-sat+CH1", "WT1-braun+CH1", "WT2-poppe+CH1"]
@@ -352,9 +359,9 @@ def section_annual(H, A):
                    "peak/mean water", "water-peak hour", "facility at water peak / facility peak"], prow, "num small")
     return f"""
 <section id="annual"><h2>5 · Annual results: aggregates, peaks, coverage</h2>
-<p class="lead">Three measured weather years × two load trajectories × seven configurations; every 5th hour solved (1,752 per year, every hour of the day sampled); totals = samples × 5 {tag('model')} on measured weather.</p>
+<p class="lead">Three measured weather years × two load trajectories × seven configurations; {"all 8,760 hours solved" if STRIDE == 1 else f"every {STRIDE}th hour solved (speed option; totals = samples × {STRIDE})"} {tag('model')} on measured weather.</p>
 <h3>Annual intensity by configuration</h3>
-<p class="note">Left block constant 10 MW, right block ESIF shape. WUE in L per kWh of IT energy, over each configuration's solved hours (including flagged ones); "–" where fewer than 10% of hours solve. "v6-reference" is the earlier frozen plant run in its own declared domain.</p>
+<p class="note">Left block constant 10 MW, right block ESIF shape. WUE in L per kWh of IT energy, over each configuration's solved hours (including flagged ones); "–" where fewer than 10% of hours solve. "IT kWh unsolved" is the share of the year's IT energy in hours with no solution: an annual WUE is only as complete as this column is small. "v6-reference" is the earlier frozen plant run in its own declared domain.</p>
 {totals}
 <h3>Same hours, five model choices (ratio to Poppe in brackets)</h3>
 {same_t}
@@ -362,8 +369,8 @@ def section_annual(H, A):
 <h3>Water time series and peaks ({HEADLINE})</h3>
 <div class="grid3">{''.join(ts_figs)}</div>
 {peaks}
-<p class="note">Hours are UTC (stated for NOAA; inferred for the ESIF station from its 21 h daily temperature maximum). Peaks are over the 1,752 sampled hours, so the true annual peak hour can be higher; an hourly model cannot give the 15-min utility peak (ESIF measured 15-min peak/mean 1.13–2.09 by year). Water peaks fall in hot hours while facility peaks follow IT load, so under the ESIF shape the two need not coincide (last column).</p>
-<h3>Coverage: status of every sampled hour</h3>
+<p class="note">Hours are UTC (stated for NOAA; inferred for the ESIF station from its 21 h daily temperature maximum). Peaks are over the {'8,760 hours' if STRIDE == 1 else f'{8760 // STRIDE:,} sampled hours, so the true annual peak hour can be higher'}; an hourly model cannot give the 15-min utility peak (ESIF measured 15-min peak/mean 1.13–2.09 by year). Water peaks fall in hot hours while facility peaks follow IT load, so under the ESIF shape the two need not coincide (last column).</p>
+<h3>Coverage: status of every {'hour' if STRIDE == 1 else 'sampled hour'}</h3>
 <p class="note">{''.join(f'<span class="sw" style="background:{c}"></span>{k} &nbsp; ' for k, c in zip(STATUS, STATUS_COL))}</p>
 <div class="grid3">{''.join(stat)}</div>
 <p class="note"><b>ok</b> all setpoints held · <b>limited</b> a setpoint not held (tower fan at 100%, CW supply floats; the loop is closed by a fixed point) · <b>unsupported</b> outside a component's declared domain (sub-freezing air, CH2 record limits, v6 domain) · <b>missing</b> no weather. The v6 reference solves 0% (Golden), 78% (Houston), 54% (Phoenix) of hours at 10 MW and almost none under the ESIF shape (its IT domain is 6–10 MW). In the skeleton, 40–52% of full-load hours in Houston and Phoenix are "limited": the tower is rated at a 4 K approach at twb 24 °C with the fan at 99%, so it cannot hold twb + 4 K in other hours. That is the control law and rating, not a solver failure.</p>
@@ -447,20 +454,82 @@ def section_evidence():
         ["Makeup per chiller kWh", "GSA DFC-95 meters", "16.8 L/kWh; CoC ≈ 8.5 from conductivity", tag("plausibility")],
         ["v6 → rod refactor", "3,456 grid points", "0 differences in 28,210 values", tag("verified")],
         ["Conservation, every hour", "60,955 hour-solves", "max |energy residual| / facility power 1.1e-13", tag("verified")],
+        ["Pilot information", "Almería, each campaign held out", "one campaign: 0.40–0.43 K outlet MAE for sat/Braun/Poppe; a second adds nothing; constant approach ~5 K", tag("validated")],
+        ["Price vs cap on the new plant", "18 days, 3 references, exact DP", "priced regret ≤0.6% (median) while capped plans break or miss the cap on most days", tag("model")],
+        ["Calibration transfer (R7)", "per-hour rows, common hours", "reproduced: fixed fraction in Phoenix −6.1% → −19.2% (10 MW), −12.1% → −22.7% (ESIF)", tag("verified")],
         ["3 TMC / 6.5 GW headline", "arithmetic", "= 1.49 L/kWh; all-wet full-load plant ≈ 1.85 evaporated, ≈ 2.5 withdrawn: not an upper bound", tag("corrected")],
     ]
     gaps = [
         "<b>Cool hours.</b> No economizer, tower bypass, fan cycling or freeze branch: Golden's 17% sub-freezing hours and its ESIF part-load hours are flagged, not modeled. These are the hours where cooling energy and water can drop most.",
-        "<b>Control law.</b> A fixed twb + 4 K CW setpoint leaves 40–52% of hot-site hours fan-limited. Add a CW reset and compare fixed vs attainable setpoints.",
+        "<b>Decision lever.</b> Setpoint + CoC move daily makeup by only ~10%, less than model water errors. Add a lever with physical justification (wet/dry share, load shifting) before larger decision studies; scale R1 beyond 18 days.",
         "<b>Chillers.</b> Published curves do not cover warm condenser water. Fit a catalog map (wet-chiller catalogs are local) and test against RP-1043.",
         "<b>Tower airflow.</b> Confirm the Hz reading with the PSA authors; it decides between a 4.7% and an 11% water error.",
         "<b>Peaks.</b> 15-min peaks need sub-hourly forcing; water peaks need the blowdown control (periodic vs continuous).",
         "<b>Dry and hybrid rejection, liquid cooling, upstream water.</b> Not in the skeleton yet; the water–electricity trade-off (59–76 kWh per m³ in pue_wue) is still conditional on the legacy reference.",
     ]
     return f"""
-<section id="evidence"><h2>7 · Evidence status and what to do next</h2>
+<section id="evidence"><h2>11 · Evidence status and what to do next</h2>
 {table(["claim", "against", "result", "status"], ev, "small")}
 <h3>Gaps, in order of value</h3><ol class="gaps">{''.join(f'<li>{g}</li>' for g in gaps)}</ol>
+</section>"""
+
+
+
+# ----------------------------------------------------------------------------- 8-9. new results (figures/)
+FIG = RES / "figures"
+
+
+def img(fid, caption):
+    return f'<figure><img src="figures/{fid}.png" alt="{fid}" style="width:100%;border:1px solid var(--line)"><figcaption><b>{fid}.</b> {caption} <span class="src">figures/{fid}.csv</span></figcaption></figure>'
+
+
+def section_domain():
+    S = pd.read_csv(FIG / "F5_summary.csv")
+    rows = [[SITE_NAME[r.site].split(" (")[0], f"{r.hours:,}", f"{r.inside_share:.0%}", f"{r.ratio_median_inside:.2f}",
+             f"{r.ratio_median_outside:.2f}"] for r in S.itertuples()]
+    return f"""
+<section id="domain"><h2>8 · Pilot domain vs data-center domain</h2>
+<p class="lead">status: model, synthetic plant; pilot points measured. Is the plant operated where the tower was tested?</p>
+<div class="grid2">{img("F5", "Plant hours (every 5th hour) against the hull of the 165 pilot points.")}
+<div>{table(["site", "hours", "inside pilot hull", "Poppe/sat water, inside", "outside"], rows, "num small")}
+<p class="note">Most Houston hours lie outside the pilot's range of dryness and air-to-water ratio. Even inside it, Poppe and sat-exit differ by ~20% in Houston and Phoenix, although both match the pilot within 4.7%: the hull covers two inputs only, and the plant runs at other heat loads and temperatures. Pilot agreement does not settle which model is right at plant operating points.</p></div></div>
+</section>"""
+
+
+PLAN_NAME = {"WT0+CH1": "fixed fraction", "WT1-sat+CH1": "sat. exit", "WT1-braun+CH1": "Braun", "WT2-poppe+CH1": "Poppe"}
+
+
+def section_decisions():
+    P = pd.read_csv(FIG / "F15.csv")
+    T = pd.read_csv(FIG / "r1_runtime.csv").set_index("model")
+    rows = [[PLAN_NAME[r.model], f"{r.priced_regret_median:.2%}", f"{r.feasible}/{r.n}", f"{r._4}", f"{r._5}", f"{r.unknown}",
+             f"{T.solve_ms[r.model]:.2f}"] for r in P.itertuples()]
+    A = pd.read_csv(FIG / "r1_audit.csv")
+    a = A[A.model == "WT2-poppe+CH1"]
+    PI = pd.read_csv(FIG / "pilot_information.csv")
+    fw = PI[(PI.task == "forward") & (PI.n == 1)].set_index("model").t_mae
+    C = pd.read_csv(FIG / "calibration_transfer.csv")
+    c = C[(C.model == "WT0+CH1") & (C.site == "phoenix_2023")].set_index("load")
+    return f"""
+<section id="decisions"><h2>9 · Does model choice change decisions? (new plant, R1)</h2>
+<p class="lead">status: model, synthetic plant; cross-reference (Poppe, sat-exit and Braun each serve as reference; none is truth).
+18 days (6 per site, local standard time); decisions per hour: CW setpoint +0…+3 K; per day: CoC 3/4/6; IT load fixed; exact DP over the full catalog. Tariff and caps are stated assumptions (docs/results/decision_tests.txt).</p>
+<h3>Is there a decision to make?</h3>
+<div class="grid2">{img("F13", "Distinct attained setpoints per hour (Poppe plant).")}
+<p class="note">At least two distinct supported setpoints in {a.share_2plus.min():.0%}–{a.share_2plus.max():.0%} of hours (Golden's sub-freezing hours have none: outside the declared domain). But the lever is weak: the setpoint range moves hourly water by a median {a.water_range_median.min():.0%}–{a.water_range_median.max():.0%} and power by ~1%; with CoC, the whole catalog spans about 10% of daily makeup. Model water errors of 4–17% are of the same size or larger, which is why caps are fragile below.</p></div>
+<h3>Price vs cap</h3>
+<div class="grid2">{img("F15", "Outcomes under a mid cap (q50), pooled over references; median priced regret at right.")}
+<div>{table(["plan with", "priced regret", "feasible", "false", "missed", "unknown", "solve ms"], rows, "num small")}
+<p class="note">Priced, every model's plan costs within 0.6% (median) of the reference optimum. Capped, the same models break the cap or miss feasible plans on most days: Braun, closest in priced regret, breaks the cap most often (it predicts 4–10% less water). Violations by Braun/Poppe are small (median 0–9% of the cap) and usually repairable by a 1 K setpoint change in later hours; fixed-fraction violations are 6–45% and not repairable at tight caps. Poppe costs ~500 ms per plant solve vs 0.1 ms for Braun.</p></div></div>
+<div class="grid2">{img("F14", "Plan-with × check-in matrix at cap q50: plans that break the reference cap / plans returned.")}
+{img("F16", "Safety margin: planning to (1 − δ) × cap trades violations for days with no plan.")}</div>
+<p class="note">No margin makes the fixed-fraction model safe without leaving almost no feasible plan: its error is larger than the range the lever can move. Cross-fitting (docs/results/decision_tests.txt §4) finds no δ ≤ 50% with zero training violations for it. Caveats: 18 days, one lever, one tariff, caps set from each reference's own range.</p>
+</section>
+<section id="information"><h2>10 · Information and transfer</h2>
+<p class="lead">Pilot: status measured data (airflow read in Hz, inferred). Transfer: status model, synthetic plant, model-to-model.</p>
+<div class="grid2">{img("F17", "Pilot tower, each campaign held out in turn: error with 0, 1 or 2 measured campaigns.")}
+{img("F18", "Fixed-fraction model scaled to match Poppe in Houston, then used elsewhere (10 MW).")}</div>
+<p class="note">Pilot: one measured campaign gives every conductance model ~{fw.drop('const. approach').min():.2f}–{fw.drop('const. approach').max():.2f} K outlet error (constant approach {fw['const. approach']:.1f} K); a second campaign adds nothing. Fitting does not fix a closure's water bias (Braun stays ~9.5%). Transfer: matching Houston moves the fixed-fraction gap in Phoenix from {c.gap_before['const_10MW']:+.1%} to {c.gap_after['const_10MW']:+.1%} (ESIF load {c.gap_before['esif_shape']:+.1%} → {c.gap_after['esif_shape']:+.1%}); the same factor helps sat-exit and is neutral for Braun (docs/results/calibration_transfer.txt). More information helps only where the model's structure can use it.</p>
 </section>"""
 
 
@@ -510,7 +579,7 @@ def messages(A, dh):
          " · ".join(f"{SITE_NAME[s].split(' ')[0]} PUE {hp[s]['pue']:.2f}, {hp[s]['wue_c']:.2f} / {hp[s]['wue_w']:.2f} L/kWh"
                     for s in SITES) + " (consumed / withdrawn).", "model"),
         ("Model choice matters per quantity.",
-         "Tower closure moves annual water −6% to +30% and PUE <0.1%; chiller model moves PUE 3–5% and water <5%. A fixed latent fraction is wrong in either direction depending on climate.", "model"),
+         "Tower closure moves annual water −6% to +30% and PUE &lt;0.1%; chiller model moves PUE 3–5% and water &lt;5%. A fixed latent fraction is wrong in either direction depending on climate.", "model"),
         ("Weather effects have no universal sign.",
          "+3 K on a hot-dry day: water per kWh −2 to −5% at part load (less airflow needed), +2 to +3% at full load (fan saturated).", "conditional"),
         ("Coverage, not accuracy, is the binding gap.",
@@ -519,25 +588,41 @@ def messages(A, dh):
     return "".join(f'<div class="msg"><b>{a}</b>{b} {tag(t)}</div>' for a, b, t in m)
 
 
+def test_summary():
+    """D2: run the unit tests and report 'N run, P pass, S skipped' (failures listed if any)."""
+    r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=ROOT,
+                       capture_output=True, text=True)
+    out = r.stderr + r.stdout
+    n = int(re.search(r"Ran (\d+) test", out).group(1))
+    k = {m: int(v) for m, v in re.findall(r"(skipped|failures|errors|expected failures)=(\d+)", out)}
+    bad = k.get("failures", 0) + k.get("errors", 0)
+    return (f"{n} run, {n - k.get('skipped', 0) - bad} pass, {k.get('skipped', 0)} skipped"
+            + (f", {bad} FAILED" if bad else ""))
+
+
 def main():
     H = pd.read_csv(HOURS)
     A = annual_rows(H)
     dh = design_hour()
     sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
                          text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT,
+                           capture_output=True, text=True).stdout.strip()
+    sha += " (working tree has uncommitted changes)" if dirty else " (clean)"
+    tests = test_summary()
     body = (section_system(dh) + section_devices(dh) + section_maps(H) + section_inputs()
-            + section_annual(H, A) + section_tower() + section_evidence())
+            + section_annual(H, A) + section_tower() + section_domain() + section_decisions() + section_evidence())
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Data-center energy–water model: results</title>
 <meta name="claude:search" content="A one-page results report for a reduced-order energy and water model of a synthetic 10 MW data center. It shows the heat and water chain at one hour, each subsystem and device, weather and load inputs, annual PUE and WUE with peaks and coverage, and cooling-tower validation against pilot measurements. Static charts and tables on white, with evidence tags.">
 <style>{CSS}</style></head><body>
-<nav><a href="#top">Messages</a><a href="#system">System</a><a href="#devices">Devices</a><a href="#maps">Mappings</a><a href="#inputs">Inputs</a><a href="#annual">Annual &amp; peaks</a><a href="#tower">Tower evidence</a><a href="#evidence">Evidence &amp; next</a></nav>
+<nav><a href="#top">Messages</a><a href="#system">System</a><a href="#devices">Devices</a><a href="#maps">Mappings</a><a href="#inputs">Inputs</a><a href="#annual">Annual &amp; peaks</a><a href="#tower">Tower evidence</a><a href="#domain">Pilot domain</a><a href="#decisions">Decisions</a><a href="#information">Information</a><a href="#evidence">Evidence &amp; next</a></nav>
 <main id="top">
 <h1>Data-center energy–water reduced-order model: results</h1>
 <p class="lead">Synthetic 10 MW wet-tower plant (spec v6/v7 skeleton), measured weather at three US sites. One subsystem, the wet tower, has been compared with measurements; everything else is model output with stated status.
 Tags: {tag('measured')} data · {tag('validated')} agrees with held-out data · {tag('verified')} reproduced by code / identity · {tag('model')} model output · {tag('conditional')} holds under stated conditions · {tag('corrected')} {tag('withdrawn')} earlier claims.
-<br><span class="src">generated {dt.date.today()} from commit {sha} + working tree · python -m experiments.dashboard</span></p>
+<br><span class="src">generated {dt.date.today()} from commit {sha} · tests: {tests} · python -m experiments.dashboard</span></p>
 <h2 style="border:0;margin-top:18px">Core messages</h2><div class="msgs">{messages(A, dh)}</div>
 {body}
 </main></body></html>"""

@@ -1,0 +1,7 @@
+campaign,reading,rmse_K,status
+Exp1,fan formula in percent,6.55,corrected
+Exp2,fan formula in percent,8.53,corrected
+Exp3,fan formula in percent,7.52,corrected
+Exp1,fan formula in Hz,0.87,corrected
+Exp2,fan formula in Hz,1.48,corrected
+Exp3,fan formula in Hz,0.73,corrected

@@ -1,0 +1,25 @@
+site,load,config,value,panel,status
+golden_2019,const_10MW,WT0+CH1,1.1956858590380648,water ratio to Poppe,model
+golden_2019,const_10MW,WT1-sat+CH1,1.0620418395003308,water ratio to Poppe,model
+golden_2019,const_10MW,WT1-braun+CH1,0.9375648146713907,water ratio to Poppe,model
+golden_2019,esif_shape,WT0+CH1,1.1060162021225435,water ratio to Poppe,model
+golden_2019,esif_shape,WT1-sat+CH1,1.106179503215813,water ratio to Poppe,model
+golden_2019,esif_shape,WT1-braun+CH1,0.959004274904114,water ratio to Poppe,model
+houston_2023,const_10MW,WT0+CH1,1.162297203017805,water ratio to Poppe,model
+houston_2023,const_10MW,WT1-sat+CH1,1.0903034673726555,water ratio to Poppe,model
+houston_2023,const_10MW,WT1-braun+CH1,0.9466738243530861,water ratio to Poppe,model
+houston_2023,esif_shape,WT0+CH1,1.137585343006739,water ratio to Poppe,model
+houston_2023,esif_shape,WT1-sat+CH1,1.0987476124700504,water ratio to Poppe,model
+houston_2023,esif_shape,WT1-braun+CH1,0.9508047941971316,water ratio to Poppe,model
+phoenix_2023,const_10MW,WT0+CH1,0.9392301523931861,water ratio to Poppe,model
+phoenix_2023,const_10MW,WT1-sat+CH1,1.2844466826627634,water ratio to Poppe,model
+phoenix_2023,const_10MW,WT1-braun+CH1,0.9600642771369596,water ratio to Poppe,model
+phoenix_2023,esif_shape,WT0+CH1,0.8792580103922577,water ratio to Poppe,model
+phoenix_2023,esif_shape,WT1-sat+CH1,1.3024244112775634,water ratio to Poppe,model
+phoenix_2023,esif_shape,WT1-braun+CH1,0.9679973513944423,water ratio to Poppe,model
+golden_2019,const_10MW,WT1-braun+CH1,1.2728439114760528,PUE,model
+golden_2019,const_10MW,WT1-braun+CH2,1.2902491173254964,PUE,model
+houston_2023,const_10MW,WT1-braun+CH1,1.3086248976384833,PUE,model
+houston_2023,const_10MW,WT1-braun+CH2,1.310532310032927,PUE,model
+phoenix_2023,const_10MW,WT1-braun+CH1,1.2861923146676157,PUE,model
+phoenix_2023,const_10MW,WT1-braun+CH2,1.2996508052172027,PUE,model

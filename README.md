@@ -10,7 +10,7 @@ A physical, topology-configurable energy–water model for evaluation, simulatio
 - [Research protocol](docs/research_protocol.md) — resolution selection, estimation, paired comparisons and validation.
 - [Sources and datasets](docs/sources.md), [data registry](data/README.md) — checked reference families, synthetic parameters and input provenance.
 - **Library layout (one file per subsystem):** `rod/` — `core` (properties, numerics, trace), `components` (it_load, air_side, chw_loop, pumps, chiller, tower, basin, electrical), `plants/skeleton.py` (thin swappable wet plant with a per-component trace), `inputs` (weather, load), `benchmarks/almeria.py`, `accounting.py`. [Component contract](docs/contract.md) and [component cards](docs/components/README.md) (equations, validity, tests, evidence state per option).
-- **Results:** [results dashboard](docs/results/dashboard.html) (one page: system, devices, mappings, inputs, annual aggregates and peaks, tower evidence; open locally or via raw HTML preview);
+- **Results:** [results dashboard](docs/results/dashboard.html) (one page: system, devices, mappings, inputs, annual aggregates and peaks, tower evidence, pilot domain, decision tests, information and transfer; deck figures with data in [docs/results/figures](docs/results/figures/README.md); open locally or via raw HTML preview);
   - [common wet-tower benchmark](docs/results/tower_benchmark.txt) (5 tower options, 4 tests, reproduction of pue_wue's Braun replay);
   - [hot-dry water reversal](docs/results/hot_dry_reversal.txt);
   - [skeleton trace](docs/results/skeleton_trace.txt);
@@ -47,7 +47,12 @@ python -m experiments.tower_benchmark    # ~15 min
 python -m experiments.hot_dry_reversal
 python -m experiments.skeleton_trace
 python -m experiments.skeleton_coverage  # ~15 min, parallel; per-hour rows to data/derived/
-python -m experiments.dashboard          # docs/results/dashboard.html (needs the two runs above)
+python -m experiments.decision_tests --grid   # ~4 min, parallel: R1 plant grid (18 days x 5 models)
+python -m experiments.decision_tests          # seconds: audit, price vs cap, matrix, margins, repair
+python -m experiments.pilot_information       # ~2 min: Almería tower, 0/1/2 campaigns held out
+python -m experiments.calibration_transfer    # seconds: Houston-matched model used elsewhere
+python -m experiments.figures                 # deck figures F1-F18 -> docs/results/figures/
+python -m experiments.dashboard          # docs/results/dashboard.html (needs the runs above)
 ```
 
 - [rom_dynamics.py](rom_dynamics.py): standalone dynamics, transport, inventories and chemistry operators.

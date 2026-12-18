@@ -1,0 +1,144 @@
+R1/R6: price vs cap decision tests on the rebuilt plant (exact DP on a discrete grid).
+==============================================================================
+days (local standard time, spread over the year): {'golden_2019': 6, 'houston_2023': 6, 'phoenix_2023': 6} (eligible: all 24 local hours >= 1 C; {'golden_2019': 225, 'houston_2023': 345, 'phoenix_2023': 347})
+catalog per hour: setpoint offsets (0, 1, 2, 3) K x CoC (3, 4, 6) (CoC for the whole day); IT load fixed
+tariff: {'e_off': 0.06, 'e_on': 0.14, 'on_hours': (12, 20), 'water': 12.0, 'discharge': 2.5, 'treat': {3: 0.0, 4: 0.5, 6: 3.0}}; repair distance weights: {'setpoint_K': 1.0, 'coc_step': 1.0}
+
+0. Supported-action audit (share of hours; distinct = attained CW temperature differs by >= 0.1 K)
+  golden   WT2-poppe+CH1   distinct actions 0:  17%  1:   0%  >=2:  83% | all 4 attained  70% | range across offsets: water  2.6%, facility power  1.3% (median hour)
+  houston  WT2-poppe+CH1   distinct actions 0:   0%  1:   0%  >=2: 100% | all 4 attained  92% | range across offsets: water  4.2%, facility power  0.6% (median hour)
+  phoenix  WT2-poppe+CH1   distinct actions 0:   0%  1:   0%  >=2: 100% | all 4 attained  99% | range across offsets: water  5.1%, facility power  1.2% (median hour)
+  golden   WT0+CH0         distinct actions 0:   0%  1:   0%  >=2: 100% | all 4 attained 100% | range across offsets: water  0.3%, facility power  0.0% (median hour)
+  golden   WT0+CH1         distinct actions 0:   0%  1:   0%  >=2: 100% | all 4 attained 100% | range across offsets: water  1.8%, facility power  1.4% (median hour)
+  golden   WT1-braun+CH1   distinct actions 0:  17%  1:   0%  >=2:  83% | all 4 attained  69% | range across offsets: water  2.4%, facility power  1.3% (median hour)
+  golden   WT1-sat+CH1     distinct actions 0:  17%  1:   0%  >=2:  83% | all 4 attained  67% | range across offsets: water  4.9%, facility power  1.3% (median hour)
+  houston  WT0+CH0         distinct actions 0:   0%  1:   0%  >=2: 100% | all 4 attained 100% | range across offsets: water  0.3%, facility power  0.0% (median hour)
+  houston  WT0+CH1         distinct actions 0:   0%  1:   0%  >=2: 100% | all 4 attained 100% | range across offsets: water  1.8%, facility power  1.4% (median hour)
+  houston  WT1-braun+CH1   distinct actions 0:   0%  1:   0%  >=2: 100% | all 4 attained  92% | range across offsets: water  3.3%, facility power  0.6% (median hour)
+  houston  WT1-sat+CH1     distinct actions 0:   0%  1:   0%  >=2: 100% | all 4 attained  97% | range across offsets: water  5.6%, facility power  0.6% (median hour)
+  phoenix  WT0+CH0         distinct actions 0:   0%  1:   0%  >=2: 100% | all 4 attained 100% | range across offsets: water  0.3%, facility power  0.0% (median hour)
+  phoenix  WT0+CH1         distinct actions 0:   0%  1:   0%  >=2: 100% | all 4 attained 100% | range across offsets: water  1.8%, facility power  1.4% (median hour)
+  phoenix  WT1-braun+CH1   distinct actions 0:   0%  1:   0%  >=2: 100% | all 4 attained  98% | range across offsets: water  5.7%, facility power  1.2% (median hour)
+  phoenix  WT1-sat+CH1     distinct actions 0:   0%  1:   0%  >=2: 100% | all 4 attained  98% | range across offsets: water 11.8%, facility power  1.2% (median hour)
+  CoC 3 -> 6 changes makeup by -20% for every model (basin mass balance, same evaporation).
+  daily makeup range the catalog spans (reference, Wmin / W at priced optimum): median WT1-sat 89.8%, WT1-braun 89.7%, WT2-poppe 89.7%
+
+1. Priced (no cap): plan with model m, cost in reference r. Regret = cost_r(u_m) - min cost_r [$/day]
+  ref WT1-sat   plan WT0+CH0         n=17  regret median $  317.8 (1.289%), max $ 2444.4 (12.675%) | own water error +2.7%
+  ref WT1-sat   plan WT0+CH1         n=17  regret median $  317.8 (1.289%), max $ 2444.4 (12.675%) | own water error -2.6%
+  ref WT1-sat   plan WT1-braun+CH1   n=17  regret median $   17.0 (0.073%), max $   75.2 (0.336%) | own water error -10.2%
+  ref WT1-sat   plan WT2-poppe+CH1   n=17  regret median $   16.1 (0.069%), max $  100.3 (0.449%) | own water error -5.9%
+  ref WT1-braun plan WT0+CH0         n=17  regret median $   91.6 (0.377%), max $  925.8 (5.083%) | own water error +16.6%
+  ref WT1-braun plan WT0+CH1         n=17  regret median $   91.6 (0.377%), max $  925.8 (5.083%) | own water error +10.6%
+  ref WT1-braun plan WT1-sat+CH1     n=17  regret median $   10.5 (0.045%), max $   47.0 (0.226%) | own water error +9.7%
+  ref WT1-braun plan WT2-poppe+CH1   n=17  regret median $    0.0 (0.000%), max $    3.3 (0.014%) | own water error +4.4%
+  ref WT2-poppe plan WT0+CH0         n=17  regret median $   85.0 (0.346%), max $  886.4 (4.813%) | own water error +12.6%
+  ref WT2-poppe plan WT0+CH1         n=17  regret median $   85.0 (0.346%), max $  886.4 (4.813%) | own water error +6.8%
+  ref WT2-poppe plan WT1-braun+CH1   n=17  regret median $    0.1 (0.000%), max $    2.9 (0.012%) | own water error -4.2%
+  ref WT2-poppe plan WT1-sat+CH1     n=17  regret median $   11.8 (0.050%), max $   55.3 (0.259%) | own water error +5.3%
+
+2. Capped: outcomes (count / days), by cap tightness. Cap B = Wmin + q (Wpriced - Wmin) of the reference;
+   'below' = 0.98 Wmin (reference infeasible). Violation = W_ref(plan) - B; regret on feasible plans only.
+ reference WT1-sat+CH1
+  WT0+CH0         loose  n=18 feasi: 1 false: 8 misse: 8 corre: 0 unkno: 1 | regret med 1.91% | viol med 95.0 m3 (22.5%) repaired 8/8 D* med 30, cost +3.48%
+  WT0+CH0         q75    n=18 feasi: 0 false: 7 misse:10 corre: 0 unkno: 1 | viol med 114.3 m3 (28.7%) repaired 5/7 D* med 41, cost +1.70%
+  WT0+CH0         q50    n=18 feasi: 0 false: 7 misse:10 corre: 0 unkno: 1 | viol med 73.3 m3 (19.6%) repaired 6/7 D* med 42, cost +1.05%
+  WT0+CH0         q25    n=18 feasi: 0 false: 6 misse:11 corre: 0 unkno: 1 | viol med 133.6 m3 (30.1%) repaired 3/6 D* med 62, cost +0.45%
+  WT0+CH0         tight  n=18 feasi: 0 false: 5 misse:12 corre: 0 unkno: 1 | viol med 196.8 m3 (41.9%) repaired 0/5
+  WT0+CH0         below  n=18 feasi: 0 false: 5 misse: 0 corre:12 unkno: 1 | viol med 206.2 m3 (44.8%) repaired 0/5
+  WT0+CH1         loose  n=18 feasi: 2 false: 8 misse: 7 corre: 0 unkno: 1 | regret med 1.76% | viol med 99.0 m3 (25.8%) repaired 7/8 D* med 27, cost +3.23%
+  WT0+CH1         q75    n=18 feasi: 1 false: 8 misse: 8 corre: 0 unkno: 1 | regret med 0.71% | viol med 105.7 m3 (25.7%) repaired 8/8 D* med 33, cost +1.63%
+  WT0+CH1         q50    n=18 feasi: 0 false: 8 misse: 9 corre: 0 unkno: 1 | viol med 116.4 m3 (29.0%) repaired 5/8 D* med 43, cost +1.04%
+  WT0+CH1         q25    n=18 feasi: 0 false: 7 misse:10 corre: 0 unkno: 1 | viol med 134.8 m3 (35.7%) repaired 3/7 D* med 62, cost +0.45%
+  WT0+CH1         tight  n=18 feasi: 0 false: 6 misse:11 corre: 0 unkno: 1 | viol med 145.3 m3 (34.1%) repaired 0/6
+  WT0+CH1         below  n=18 feasi: 0 false: 5 misse: 0 corre:12 unkno: 1 | viol med 206.2 m3 (44.8%) repaired 0/5
+  WT1-braun+CH1   loose  n=18 feasi: 5 false:12 misse: 0 corre: 0 unkno: 1 | regret med 0.00% | viol med 4.2 m3 (1.3%) repaired 12/12 D* med 1, cost +1.24%
+  WT1-braun+CH1   q75    n=18 feasi: 0 false:17 misse: 0 corre: 0 unkno: 1 | viol med 12.8 m3 (3.5%) repaired 17/17 D* med 1, cost +0.04%
+  WT1-braun+CH1   q50    n=18 feasi: 2 false:15 misse: 0 corre: 0 unkno: 1 | regret med 0.01% | viol med 23.1 m3 (6.2%) repaired 15/15 D* med 1, cost +0.04%
+  WT1-braun+CH1   q25    n=18 feasi: 7 false:10 misse: 0 corre: 0 unkno: 1 | regret med 0.04% | viol med 32.7 m3 (9.0%) repaired 10/10 D* med 1, cost +0.02%
+  WT1-braun+CH1   tight  n=18 feasi: 0 false:17 misse: 0 corre: 0 unkno: 1 | viol med 10.1 m3 (3.2%) repaired 4/17 D* med 24, cost -0.00%
+  WT1-braun+CH1   below  n=18 feasi: 0 false:17 misse: 0 corre: 0 unkno: 1 | viol med 16.4 m3 (5.3%) repaired 0/17
+  WT2-poppe+CH1   loose  n=18 feasi: 7 false:10 misse: 0 corre: 0 unkno: 1 | regret med 0.98% | viol med 5.3 m3 (1.4%) repaired 10/10 D* med 1, cost +1.36%
+  WT2-poppe+CH1   q75    n=18 feasi: 6 false:11 misse: 0 corre: 0 unkno: 1 | regret med 0.03% | viol med 14.0 m3 (4.0%) repaired 11/11 D* med 1, cost +0.07%
+  WT2-poppe+CH1   q50    n=18 feasi:10 false: 7 misse: 0 corre: 0 unkno: 1 | regret med 0.10% | viol med 23.1 m3 (5.5%) repaired 7/7 D* med 1, cost -0.02%
+  WT2-poppe+CH1   q25    n=18 feasi: 9 false: 8 misse: 0 corre: 0 unkno: 1 | regret med 0.08% | viol med 32.6 m3 (8.2%) repaired 8/8 D* med 1, cost +0.01%
+  WT2-poppe+CH1   tight  n=18 feasi: 0 false:13 misse: 4 corre: 0 unkno: 1 | viol med 7.0 m3 (1.9%) repaired 0/13
+  WT2-poppe+CH1   below  n=18 feasi: 0 false:11 misse: 0 corre: 6 unkno: 1 | viol med 14.9 m3 (4.0%) repaired 0/11
+ reference WT1-braun+CH1
+  WT0+CH0         loose  n=18 feasi: 3 false: 3 misse:11 corre: 0 unkno: 1 | regret med 2.41% | viol med 72.5 m3 (18.4%) repaired 3/3 D* med 17, cost +3.40%
+  WT0+CH0         q75    n=18 feasi: 0 false: 3 misse:14 corre: 0 unkno: 1 | viol med 82.4 m3 (21.5%) repaired 3/3 D* med 25, cost +1.44%
+  WT0+CH0         q50    n=18 feasi: 0 false: 3 misse:14 corre: 0 unkno: 1 | viol med 92.2 m3 (24.7%) repaired 3/3 D* med 36, cost +0.83%
+  WT0+CH0         q25    n=18 feasi: 0 false: 3 misse:14 corre: 0 unkno: 1 | viol med 55.5 m3 (15.2%) repaired 3/3 D* med 47, cost +0.41%
+  WT0+CH0         tight  n=18 feasi: 0 false: 2 misse:15 corre: 0 unkno: 1 | viol med 89.7 m3 (27.7%) repaired 0/2
+  WT0+CH0         below  n=18 feasi: 0 false: 2 misse: 0 corre:15 unkno: 1 | viol med 96.4 m3 (30.3%) repaired 0/2
+  WT0+CH1         loose  n=18 feasi: 3 false: 3 misse:11 corre: 0 unkno: 1 | regret med 2.41% | viol med 72.5 m3 (18.4%) repaired 3/3 D* med 17, cost +3.40%
+  WT0+CH1         q75    n=18 feasi: 1 false: 4 misse:12 corre: 0 unkno: 1 | regret med 1.20% | viol med 73.2 m3 (18.5%) repaired 4/4 D* med 20, cost +1.41%
+  WT0+CH1         q50    n=18 feasi: 0 false: 5 misse:12 corre: 0 unkno: 1 | viol med 26.8 m3 (6.6%) repaired 5/5 D* med 25, cost +0.83%
+  WT0+CH1         q25    n=18 feasi: 0 false: 3 misse:14 corre: 0 unkno: 1 | viol med 102.0 m3 (28.0%) repaired 3/3 D* med 51, cost +0.35%
+  WT0+CH1         tight  n=18 feasi: 0 false: 3 misse:14 corre: 0 unkno: 1 | viol med 111.9 m3 (31.6%) repaired 0/3
+  WT0+CH1         below  n=18 feasi: 0 false: 3 misse: 0 corre:14 unkno: 1 | viol med 118.9 m3 (34.3%) repaired 0/3
+  WT1-sat+CH1     loose  n=18 feasi:11 false: 0 misse: 6 corre: 0 unkno: 1 | regret med 1.06%
+  WT1-sat+CH1     q75    n=18 feasi: 9 false: 0 misse: 8 corre: 0 unkno: 1 | regret med 0.07%
+  WT1-sat+CH1     q50    n=18 feasi: 6 false: 0 misse:11 corre: 0 unkno: 1 | regret med 0.07%
+  WT1-sat+CH1     q25    n=18 feasi: 0 false: 0 misse:17 corre: 0 unkno: 1
+  WT1-sat+CH1     tight  n=18 feasi: 0 false: 0 misse:17 corre: 0 unkno: 1
+  WT1-sat+CH1     below  n=18 feasi: 0 false: 0 misse: 0 corre:17 unkno: 1
+  WT2-poppe+CH1   loose  n=18 feasi:17 false: 0 misse: 0 corre: 0 unkno: 1 | regret med 1.10%
+  WT2-poppe+CH1   q75    n=18 feasi:17 false: 0 misse: 0 corre: 0 unkno: 1 | regret med 0.00%
+  WT2-poppe+CH1   q50    n=18 feasi:14 false: 0 misse: 3 corre: 0 unkno: 1 | regret med 0.00%
+  WT2-poppe+CH1   q25    n=18 feasi: 0 false: 0 misse:17 corre: 0 unkno: 1
+  WT2-poppe+CH1   tight  n=18 feasi: 0 false: 0 misse:17 corre: 0 unkno: 1
+  WT2-poppe+CH1   below  n=18 feasi: 0 false: 0 misse: 0 corre:17 unkno: 1
+ reference WT2-poppe+CH1
+  WT0+CH0         loose  n=18 feasi: 3 false: 3 misse:11 corre: 0 unkno: 1 | regret med 2.32% | viol med 68.4 m3 (16.8%) repaired 3/3 D* med 15, cost +3.43%
+  WT0+CH0         q75    n=18 feasi: 2 false: 4 misse:11 corre: 0 unkno: 1 | regret med 0.85% | viol med 70.5 m3 (17.1%) repaired 4/4 D* med 18, cost +1.41%
+  WT0+CH0         q50    n=18 feasi: 1 false: 5 misse:11 corre: 0 unkno: 1 | regret med 0.63% | viol med 24.2 m3 (5.8%) repaired 5/5 D* med 26, cost +0.85%
+  WT0+CH0         q25    n=18 feasi: 0 false: 3 misse:14 corre: 0 unkno: 1 | viol med 99.0 m3 (26.2%) repaired 3/3 D* med 50, cost +0.35%
+  WT0+CH0         tight  n=18 feasi: 0 false: 3 misse:14 corre: 0 unkno: 1 | viol med 109.2 m3 (29.7%) repaired 0/3
+  WT0+CH0         below  n=18 feasi: 0 false: 3 misse: 0 corre:14 unkno: 1 | viol med 68.9 m3 (19.1%) repaired 0/3
+  WT0+CH1         loose  n=18 feasi: 5 false: 4 misse: 8 corre: 0 unkno: 1 | regret med 1.99% | viol med 59.9 m3 (14.2%) repaired 4/4 D* med 12, cost +3.31%
+  WT0+CH1         q75    n=18 feasi: 3 false: 5 misse: 9 corre: 0 unkno: 1 | regret med 0.63% | viol med 62.5 m3 (14.5%) repaired 5/5 D* med 13, cost +1.44%
+  WT0+CH1         q50    n=18 feasi: 1 false: 5 misse:11 corre: 0 unkno: 1 | regret med 0.63% | viol med 73.6 m3 (17.5%) repaired 5/5 D* med 25, cost +0.83%
+  WT0+CH1         q25    n=18 feasi: 0 false: 5 misse:12 corre: 0 unkno: 1 | viol med 84.8 m3 (20.7%) repaired 4/5 D* med 46, cost +0.37%
+  WT0+CH1         tight  n=18 feasi: 0 false: 3 misse:14 corre: 0 unkno: 1 | viol med 109.2 m3 (29.7%) repaired 0/3
+  WT0+CH1         below  n=18 feasi: 0 false: 3 misse: 0 corre:14 unkno: 1 | viol med 116.5 m3 (32.4%) repaired 0/3
+  WT1-braun+CH1   loose  n=18 feasi:14 false: 3 misse: 0 corre: 0 unkno: 1 | regret med 0.00% | viol med 0.1 m3 (0.0%) repaired 3/3 D* med 1, cost +0.00%
+  WT1-braun+CH1   q75    n=18 feasi: 0 false:17 misse: 0 corre: 0 unkno: 1 | viol med 8.9 m3 (2.6%) repaired 17/17 D* med 1, cost -0.04%
+  WT1-braun+CH1   q50    n=18 feasi:11 false: 6 misse: 0 corre: 0 unkno: 1 | regret med 0.00% | viol med 16.6 m3 (5.4%) repaired 6/6 D* med 1, cost -0.03%
+  WT1-braun+CH1   q25    n=18 feasi:17 false: 0 misse: 0 corre: 0 unkno: 1 | regret med 0.00%
+  WT1-braun+CH1   tight  n=18 feasi: 3 false:14 misse: 0 corre: 0 unkno: 1 | regret med 0.00% | viol med 1.3 m3 (0.4%) repaired 4/14 D* med 8, cost +0.00%
+  WT1-braun+CH1   below  n=18 feasi: 0 false:17 misse: 0 corre: 0 unkno: 1 | viol med 7.3 m3 (2.4%) repaired 0/17
+  WT1-sat+CH1     loose  n=18 feasi:14 false: 0 misse: 3 corre: 0 unkno: 1 | regret med 1.17%
+  WT1-sat+CH1     q75    n=18 feasi:10 false: 1 misse: 6 corre: 0 unkno: 1 | regret med 0.08% | viol med 5.4 m3 (2.1%) repaired 1/1 D* med 1, cost +0.21%
+  WT1-sat+CH1     q50    n=18 feasi:11 false: 0 misse: 6 corre: 0 unkno: 1 | regret med 0.08%
+  WT1-sat+CH1     q25    n=18 feasi: 7 false: 0 misse:10 corre: 0 unkno: 1 | regret med 0.08%
+  WT1-sat+CH1     tight  n=18 feasi: 0 false: 4 misse:13 corre: 0 unkno: 1 | viol med 0.3 m3 (0.1%) repaired 3/4 D* med 6, cost +0.00%
+  WT1-sat+CH1     below  n=18 feasi: 0 false: 2 misse: 0 corre:15 unkno: 1 | viol med 5.0 m3 (2.1%) repaired 0/2
+
+3. Matrix at cap q50: false feasibility / returned plans (plan-with rows x check-in columns)
+ref           WT1-braun+CH1 WT1-sat+CH1 WT2-poppe+CH1
+model                                                
+WT0+CH0                 3/3         7/7           5/6
+WT0+CH1                 5/5         8/8           5/6
+WT1-braun+CH1             -       15/17          6/17
+WT1-sat+CH1             0/6           -          0/11
+WT2-poppe+CH1          0/14        7/17             -
+
+4. Margins, cap q50: delta chosen on half the days (no violation under any reference), tested on the other half
+  WT0+CH0         fold 0: no delta <= 50% gives zero training violations
+  WT0+CH0         fold 1: no delta <= 50% gives zero training violations
+  WT0+CH1         fold 0: no delta <= 50% gives zero training violations
+  WT0+CH1         fold 1: no delta <= 50% gives zero training violations
+  WT1-braun+CH1   fold 0: delta 20% -> WT1-sat: viol 0% no-plan 75% regret 0.00%  WT2-poppe: viol nan% no-plan 100% regret nan%
+  WT1-braun+CH1   fold 1: delta 20% -> WT1-sat: viol 0% no-plan 89% regret 0.00%  WT2-poppe: viol nan% no-plan 100% regret nan%
+  WT2-poppe+CH1   fold 0: no delta <= 50% gives zero training violations
+  WT2-poppe+CH1   fold 1: delta 20% -> WT1-braun: viol nan% no-plan 100% regret nan%  WT1-sat: viol nan% no-plan 100% regret nan%
+  WT1-sat+CH1     fold 0: delta 0% -> WT1-braun: viol 0% no-plan 62% regret 0.02%  WT2-poppe: viol 0% no-plan 38% regret 0.05%
+  WT1-sat+CH1     fold 1: delta 0% -> WT1-braun: viol 0% no-plan 67% regret 0.11%  WT2-poppe: viol 0% no-plan 33% regret 0.10%
+
+5. Cost of each model (this machine): plant solve per catalog point, DP per day
+  WT0+CH0         solve median    0.02 ms  DP median 0.01 s
+  WT0+CH1         solve median    0.02 ms  DP median 0.01 s
+  WT1-braun+CH1   solve median    0.13 ms  DP median 0.01 s
+  WT1-sat+CH1     solve median    2.53 ms  DP median 0.01 s
+  WT2-poppe+CH1   solve median  522.99 ms  DP median 0.01 s

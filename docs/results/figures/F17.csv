@@ -1,0 +1,25 @@
+task,model,n,water_mape,t_mae,status
+conditional water,WT1-sat,0,4.670834155775814,,measured data; conditional on Hz airflow
+conditional water,WT1-sat,1,4.670834155775814,,measured data; conditional on Hz airflow
+conditional water,WT1-sat,2,4.670834155775814,,measured data; conditional on Hz airflow
+conditional water,WT1-braun,0,9.551451473528966,,measured data; conditional on Hz airflow
+conditional water,WT1-braun,1,9.551451473528966,,measured data; conditional on Hz airflow
+conditional water,WT1-braun,2,9.551451473528966,,measured data; conditional on Hz airflow
+conditional water,WT2-poppe,0,4.745004867872443,,measured data; conditional on Hz airflow
+conditional water,WT2-poppe,1,4.745004867872443,,measured data; conditional on Hz airflow
+conditional water,WT2-poppe,2,4.745004867872443,,measured data; conditional on Hz airflow
+conditional water,WT0,0,11.39910719864899,,measured data; conditional on Hz airflow
+conditional water,WT0,1,10.51782553194686,,measured data; conditional on Hz airflow
+conditional water,WT0,2,9.864693933774324,,measured data; conditional on Hz airflow
+forward,WT1-sat,0,,,measured data; conditional on Hz airflow
+forward,WT1-sat,1,7.151817039464345,0.4000466225199884,measured data; conditional on Hz airflow
+forward,WT1-sat,2,7.546119333020637,0.41913740253089654,measured data; conditional on Hz airflow
+forward,WT1-braun,0,,,measured data; conditional on Hz airflow
+forward,WT1-braun,1,10.533867454816617,0.4314077621555957,measured data; conditional on Hz airflow
+forward,WT1-braun,2,10.706392038231689,0.4341462480869171,measured data; conditional on Hz airflow
+forward,WT2-poppe,0,,,measured data; conditional on Hz airflow
+forward,WT2-poppe,1,7.515560118402106,0.4107243759379582,measured data; conditional on Hz airflow
+forward,WT2-poppe,2,7.728968170276819,0.429349712179758,measured data; conditional on Hz airflow
+forward,const. approach,0,,,measured data; conditional on Hz airflow
+forward,const. approach,1,,5.06782645996776,measured data; conditional on Hz airflow
+forward,const. approach,2,,4.951586926721526,measured data; conditional on Hz airflow

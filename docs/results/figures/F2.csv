@@ -1,0 +1,17 @@
+model,rh_bin,mean_error_pct,n,status
+fixed fraction,< 0.2,1.363719785080366,40,validated
+fixed fraction,0.2–0.3,5.3025145376882685,52,validated
+fixed fraction,0.3–0.45,10.699025331388608,41,validated
+fixed fraction,> 0.45,16.33794245640714,32,validated
+saturated exit,< 0.2,-2.027133630840112,40,validated
+saturated exit,0.2–0.3,-3.199460854704541,52,validated
+saturated exit,0.3–0.45,-3.390528679477107,41,validated
+saturated exit,> 0.45,-4.954270695126918,32,validated
+Braun,< 0.2,-9.472221570134002,40,validated
+Braun,0.2–0.3,-9.268313052437252,52,validated
+Braun,0.3–0.45,-8.007908003588401,41,validated
+Braun,> 0.45,-7.948838517885514,32,validated
+Poppe,< 0.2,-4.461507209296533,40,validated
+Poppe,0.2–0.3,-4.27208870694491,52,validated
+Poppe,0.3–0.45,-2.681398937200414,41,validated
+Poppe,> 0.45,-2.072066960680423,32,validated

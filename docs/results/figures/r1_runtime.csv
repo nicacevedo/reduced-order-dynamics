@@ -1,0 +1,6 @@
+model,solve_ms,dp_s,status
+WT0+CH0,0.023791915737092495,0.005772707983851433,"measured runtime, this machine"
+WT0+CH1,0.02362497616559267,0.005710812984034419,"measured runtime, this machine"
+WT1-braun+CH1,0.132082961499691,0.006834062922280282,"measured runtime, this machine"
+WT1-sat+CH1,2.5338330306112766,0.006760124990250915,"measured runtime, this machine"
+WT2-poppe+CH1,522.9901249986142,0.0064929790096357465,"measured runtime, this machine"

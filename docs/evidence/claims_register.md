@@ -65,5 +65,20 @@ Each claim is recorded with its source, its status and where the evidence sits. 
 |---|---|---|---|
 | E1 | Net-water example: 65 kWh vs 1.0 m³ evaporation, CoC 4, grid 0.24 / 36.6 L/kWh | verified | Net consumption −0.984 m³, net withdrawal +1.046 m³, break-even 15.4 / 20.5 L/kWh (`tests/test_rod_components.py`) |
 | E2 | Model-vs-reference difference splits into physical and decision parts | verified (identity) | Both orders and their mean sum to the total; the split is order dependent (`rod/accounting.py`) |
-| E3 | Ensemble references vs single-reference regret (critique) | open | Methodological: score decisions against each ensemble member and report the spread, not one regret number |
-| E4 | Margins calibrated on the selected schedule are biased (critique) | open | Calibrate margins on held-out schedules or by cross-fitting |
+| E3 | Ensemble references vs single-reference regret (critique) | done (F2–F5) | Methodological: score decisions against each ensemble member and report the spread, not one regret number |
+| E4 | Margins calibrated on the selected schedule are biased (critique) | done (F5: cross-fitted) | Calibrate margins on held-out schedules or by cross-fitting |
+
+## F. Decisions, information and transfer (2026-12-18; `docs/results/decision_tests.txt`, `pilot_information.txt`, `calibration_transfer.txt`)
+
+| id | claim | status | evidence |
+|---|---|---|---|
+| F1 | The new plant has a real but weak operating lever | model | 83–100% of hours have ≥2 distinct attained setpoints (+0…+3 K); setpoint moves hourly water by a median 2–5% and power ~1%; setpoint + CoC span ~10% of daily makeup. Golden sub-freezing hours have no supported action (18 days, 6 per site) |
+| F2 | Priced, model error costs little; capped, it breaks or misses the cap | model (cross-reference) | Median priced regret 0.00–0.58% of the reference optimum; at cap q50 (pooled over Poppe, sat, Braun references) false feasibility 0–58% and missed feasibility 0–59% of day-reference pairs. Exact DP over the declared catalog; one tariff (assumed); 18 days |
+| F3 | Better priced regret does not mean safer capped plans | model (cross-reference) | Braun: regret ~0.00% but breaks the cap on 21 of 36 pairs; sat-exit: regret 0.05%, never breaks it but misses 17 of 36 |
+| F4 | Small violations are repairable; large ones are not | model | Braun/Poppe violations median 0–9% of the cap, usually repaired by D* = 1 K in later hours (restricted recourse, no hindsight on past hours); fixed-fraction violations 6–45%, no admissible repair at tight caps |
+| F5 | A margin cannot rescue a model whose error exceeds the lever's range | model | Fixed fraction: no δ ≤ 50% gives zero training violations; Braun: δ = 20% removes violations but leaves no plan on 91% of days |
+| F6 | One measured campaign is enough to fit the tower's heat transfer; more does not help | validated (held-out campaigns) | Almería, each campaign held out: outlet T MAE 0.40–0.43 K with one or two campaigns (sat, Braun, Poppe); constant approach 5.0 K. Fitting does not change a closure's water bias (Braun 9.5%). Airflow in Hz is inferred (B2); three campaigns limit generalization |
+| F7 | Simpler tower closures cost far less at equal accuracy | measured runtime | Plant solve median: Braun 0.13 ms, sat 2.5 ms, Poppe 523 ms; pilot fit: Braun 0.2 s, sat 7.6 s, Poppe 105 s; same held-out outlet T error |
+| F8 | Matching Houston worsens the fixed-fraction model in Phoenix (R7) | verified (recomputed from per-hour rows) | −6.1% → −19.2% (10 MW), −12.1% → −22.7% (ESIF shape) vs Poppe, common sampled hours; the same factor improves sat-exit (+28% → +18%) and is neutral for Braun. Model-to-model, not measured |
+| F9 | Pilot agreement does not settle plant-scale water | model | Inside the pilot's (dryness, G/L) hull, Poppe/sat water ratio median 0.81 (Houston) and 0.79 (Phoenix), although both match the pilot within 4.7% |
+

@@ -1,0 +1,31 @@
+load,perturbation,model,change_pct,status
+100%,dry and wet bulb +3 K,WT1-sat,2.6,conditional
+100%,dry and wet bulb +3 K,WT1-braun,2.2,conditional
+100%,dry and wet bulb +3 K,WT2-poppe,2.5,conditional
+100%,"dry +3 K, same moisture",WT1-sat,7.1,conditional
+100%,"dry +3 K, same moisture",WT1-braun,6.0,conditional
+100%,"dry +3 K, same moisture",WT2-poppe,6.1,conditional
+100%,"dry +3 K, same RH",WT1-sat,4.7,conditional
+100%,"dry +3 K, same RH",WT1-braun,4.0,conditional
+100%,"dry +3 K, same RH",WT2-poppe,4.2,conditional
+100%,wet bulb +3 K only,WT1-sat,-6.7,conditional
+100%,wet bulb +3 K only,WT1-braun,-5.5,conditional
+100%,wet bulb +3 K only,WT2-poppe,-5.3,conditional
+100%,"dry and wet +3 K, airflow frozen",WT1-sat,2.6,conditional
+100%,"dry and wet +3 K, airflow frozen",WT1-braun,2.2,conditional
+100%,"dry and wet +3 K, airflow frozen",WT2-poppe,2.6,conditional
+60%,dry and wet bulb +3 K,WT1-sat,-4.6,conditional
+60%,dry and wet bulb +3 K,WT1-braun,-2.8,conditional
+60%,dry and wet bulb +3 K,WT2-poppe,-2.2,conditional
+60%,"dry +3 K, same moisture",WT1-sat,5.6,conditional
+60%,"dry +3 K, same moisture",WT1-braun,4.9,conditional
+60%,"dry +3 K, same moisture",WT2-poppe,5.0,conditional
+60%,"dry +3 K, same RH",WT1-sat,-0.1,conditional
+60%,"dry +3 K, same RH",WT1-braun,0.6,conditional
+60%,"dry +3 K, same RH",WT2-poppe,1.1,conditional
+60%,wet bulb +3 K only,WT1-sat,-14.0,conditional
+60%,wet bulb +3 K only,WT1-braun,-10.6,conditional
+60%,wet bulb +3 K only,WT2-poppe,-10.0,conditional
+60%,"dry and wet +3 K, airflow frozen",WT1-sat,2.5,conditional
+60%,"dry and wet +3 K, airflow frozen",WT1-braun,2.2,conditional
+60%,"dry and wet +3 K, airflow frozen",WT2-poppe,2.5,conditional

@@ -3,7 +3,8 @@
 python -m experiments.skeleton_coverage > docs/results/skeleton_coverage.txt
 python -m experiments.skeleton_coverage --from-csv   # report only, from the saved hours
 python -m experiments.skeleton_coverage --add WT1-braun+CH2   # solve listed configs, merge, report
-(per-hour rows: data/derived/skeleton_coverage_hours.csv.gz, not in git)
+ROD_STRIDE=1 python -m experiments.skeleton_coverage > docs/results/skeleton_coverage_full.txt   # all 8,760 h
+(per-hour rows: data/derived/skeleton_coverage_hours[_full].csv.gz, not in git)
 
 Sites: Golden CO 2019 (NREL ESIF weather station, 82.2 kPa), Houston 2023
 and Phoenix 2023 (NOAA ISD). Loads: constant 10 MW IT, and the 2019 ESIF IT
@@ -31,13 +32,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-STRIDE = 5
+STRIDE = int(os.environ.get("ROD_STRIDE", "5"))   # 5: every 5th hour (speed option); 1: full year
 CONFIGS = ("WT0+CH0", "WT0+CH1", "WT1-sat+CH1", "WT1-braun+CH1", "WT2-poppe+CH1", "WT1-braun+CH2",
            "v6-reference")
 SAME_HOURS = ("WT0+CH0", "WT0+CH1", "WT1-sat+CH1", "WT1-braun+CH1", "WT2-poppe+CH1")   # WUE comparison set
 LOADS = ("const_10MW", "esif_shape")
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived"
+HOURS_FILE = "skeleton_coverage_hours.csv.gz" if STRIDE == 5 else f"skeleton_coverage_hours_stride{STRIDE}.csv.gz"
+if STRIDE == 1:
+    HOURS_FILE = "skeleton_coverage_hours_full.csv.gz"
 
 
 def inputs(site, load):
@@ -148,15 +152,16 @@ def solve_all(configs=CONFIGS):
         results = list(ex.map(task, jobs))
     hours = pd.concat([r[0] for r in results], ignore_index=True)
     qcs = {site: qc for (site, _, _), (_, qc) in zip(jobs, results)}
-    path = DERIVED / "skeleton_coverage_hours.csv.gz"
+    path = DERIVED / HOURS_FILE
     if set(configs) != set(CONFIGS) and path.exists():          # --add: merge into the saved hours
         old = pd.read_csv(path, parse_dates=["ts"])
         hours = pd.concat([old[~old.config.isin(configs)], hours], ignore_index=True)
-        hours["config"] = pd.Categorical(hours.config, categories=CONFIGS, ordered=True)
+        cats = list(CONFIGS) + [c for c in dict.fromkeys(hours.config) if c not in CONFIGS]
+        hours["config"] = pd.Categorical(hours.config, categories=cats, ordered=True)
         hours = hours.sort_values(["site", "load", "config", "ts"], kind="stable").reset_index(drop=True)
         hours["config"] = hours.config.astype(str)
     DERIVED.mkdir(parents=True, exist_ok=True)
-    hours.to_csv(DERIVED / "skeleton_coverage_hours.csv.gz", index=False)
+    hours.to_csv(DERIVED / HOURS_FILE, index=False)
     return hours, qcs
 
 
@@ -167,7 +172,7 @@ def report(hours, qcs):
     for s, qc in qcs.items():
         print(f"  {s}: " + ", ".join(f"{k}={v}" for k, v in qc.items() if k != "source"))
     w = hours.drop_duplicates(["site", "ts"])
-    print("sampled weather (every 5th hour): tdb / twb percentiles 1-50-99, pressure")
+    print(f"sampled weather (every {STRIDE}th hour): tdb / twb percentiles 1-50-99, pressure")
     for s, g in w.groupby("site"):
         print(f"  {s:13s} tdb {np.nanpercentile(g.tdb, 1):6.1f} {np.nanpercentile(g.tdb, 50):6.1f} "
               f"{np.nanpercentile(g.tdb, 99):6.1f}   twb {np.nanpercentile(g.twb, 1):6.1f} "
@@ -206,7 +211,7 @@ def report(hours, qcs):
         ref = agg.loc["WT2-poppe+CH1", "cons"]
         print(f"  {s:13s} {ld:10s} n={len(common):4d}  " + "  ".join(
             f"{c} {r.cons:.3f}/{r.wd:.3f} PUE {r.pue:.4f} ({r.cons / ref:.3f})" for c, r in agg.iterrows()))
-    print("\nper-hour rows: data/derived/skeleton_coverage_hours.csv.gz")
+    print(f"\nper-hour rows: data/derived/{HOURS_FILE}")
 
 
 def main():
@@ -215,7 +220,7 @@ def main():
         configs = tuple(a for a in sys.argv[sys.argv.index("--add") + 1:] if not a.startswith("--"))
         hours, qcs = solve_all(configs)
     elif "--from-csv" in sys.argv:
-        hours = pd.read_csv(DERIVED / "skeleton_coverage_hours.csv.gz", parse_dates=["ts"])
+        hours = pd.read_csv(DERIVED / HOURS_FILE, parse_dates=["ts"])
         from rod.inputs.weather import SITES, load_site
         qcs = {site: load_site(site).attrs["qc"] for site in SITES}
     else:

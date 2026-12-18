@@ -1,0 +1,6 @@
+step,cumulative_MW,added_MW,status
+IT heat,10.0,10.0,verified
++ air-handler fans,10.5,0.5,verified
++ chilled-water pumps,10.688397129186603,0.1883971291866029,verified
++ compressor work,12.267703327990615,1.5793061988040122,verified
++ condenser pumps → tower,12.387703327990616,0.120000000000001,verified

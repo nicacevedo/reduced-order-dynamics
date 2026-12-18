@@ -1,0 +1,22 @@
+model,heldout,n,mae_K,status
+saturated exit,Exp1,33,0.3412636363636361,validated
+saturated exit,Exp2,115,0.48822608695652164,validated
+saturated exit,Exp3,17,0.4279294117647062,validated
+saturated exit,pooled,165,0.45262121212121204,validated
+Braun,Exp1,33,0.3626606060606063,validated
+Braun,Exp2,115,0.5109173913043473,validated
+Braun,Exp3,17,0.42885882352941185,validated
+Braun,pooled,165,0.47281151515151487,validated
+Poppe,Exp1,33,0.3544,validated
+Poppe,Exp2,115,0.5094382608695651,validated
+Poppe,Exp3,17,0.42421764705882375,validated
+Poppe,pooled,165,0.4696503030303029,validated
+constant effectiveness,Exp1,132,3.982,validated
+constant effectiveness,Exp1,33,3.515,validated
+constant effectiveness,Exp2,115,3.328,validated
+constant effectiveness,Exp3,17,1.843,validated
+constant effectiveness,pooled,297,3.5544444444444445,validated
+constant approach,Exp1,33,6.349,validated
+constant approach,Exp2,115,3.815,validated
+constant approach,Exp3,17,4.69,validated
+constant approach,pooled,165,4.411951515151515,validated

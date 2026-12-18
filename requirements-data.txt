@@ -3,3 +3,4 @@
 netCDF4>=1.6
 pandas>=2.1
 pyarrow>=14
+matplotlib>=3.8   # experiments.figures
