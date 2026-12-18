@@ -1,0 +1,21 @@
+Python 3.12.16
+numpy 2.3.5 scipy 1.17.0
+test_backward_euler_limit_counterexample (test_dynamics.DynamicsTests.test_backward_euler_limit_counterexample) ... ok
+test_chemistry_against_ivp (test_dynamics.DynamicsTests.test_chemistry_against_ivp) ... ok
+test_fir_pulse_tail_and_initialization (test_dynamics.DynamicsTests.test_fir_pulse_tail_and_initialization) ... ok
+test_fopdt_same_physics_at_three_decision_steps (test_dynamics.DynamicsTests.test_fopdt_same_physics_at_three_decision_steps) ... ok
+test_fractional_delay_against_explicit_overlap (test_dynamics.DynamicsTests.test_fractional_delay_against_explicit_overlap) ... ok
+test_invalid_inputs (test_dynamics.DynamicsTests.test_invalid_inputs) ... ok
+test_inventory_time_constant_switch_and_stagnation (test_dynamics.DynamicsTests.test_inventory_time_constant_switch_and_stagnation) ... ok
+test_lag_against_quadrature (test_dynamics.DynamicsTests.test_lag_against_quadrature) ... ok
+test_scalar_thermal_against_ivp (test_dynamics.DynamicsTests.test_scalar_thermal_against_ivp) ... ok
+test_variable_flow_parcels (test_dynamics.DynamicsTests.test_variable_flow_parcels) ... ok
+test_held_chemistry_at_three_time_steps (test_reference.ReferenceTests.test_held_chemistry_at_three_time_steps) ... ok
+test_initial_chemistry_range (test_reference.ReferenceTests.test_initial_chemistry_range) ... ok
+test_operating_points (test_reference.ReferenceTests.test_operating_points) ... ok
+test_rejected_coil_command (test_reference.ReferenceTests.test_rejected_coil_command) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.654s
+
+OK

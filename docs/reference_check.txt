@@ -1,0 +1,255 @@
+
+ design
+pit        10000000
+mit        830
+ma         871.5
+tin        24
+tex        35.97633476
+tra        35.40603311
+tci        35.97633476
+qcoil      10500000
+mchw       435.8025552
+tr         17.87377893
+pchw       249996.095
+hchw       199996.876
+qch        10699996.88
+pl         0.8916664063
+pch        1641535.187
+pcw        150000
+hcw        120000
+tcond      33.92086605
+tcr        33.96871294
+qrej       12461532.06
+st         0.4457560719
+ptf        13285.6578
+mda        356.6048575
+win        0.01705988274
+tout       32.23303101
+e          17.90707554
+drift      0.0216
+b          5
+makeup     22.92867554
+c1         0.4018634841
+pd         600000
+pg         13254816.94
+pue        1.325481694
+wue        2.292867554
+qa         12824898.43
+pinch      10439.2692
+latent     0.968458
+max scaled residual 3.411993384361267e-12
+A1 IT power                     0.000e+00 0.000e+00
+A2 server airflow               0.000e+00 0.000e+00
+A3 IT heat                      0.000e+00 0.000e+00
+B1 CRAH airflow                 0.000e+00 0.000e+00
+B2 recirculation                0.000e+00 0.000e+00
+B3 bypass                       0.000e+00 0.000e+00
+B4 inlet mixing                 0.000e+00 0.000e+00
+B5 exhaust                      0.000e+00 0.000e+00
+B6 return                       0.000e+00 0.000e+00
+B7 fan power                    0.000e+00 0.000e+00
+B8 coil inlet                   0.000e+00 0.000e+00
+C1 air duty                     0.000e+00 0.000e+00
+C2 HX duty                      0.000e+00 0.000e+00
+C3 coil water outlet            0.000e+00 0.000e+00
+D1 CHW pump                     0.000e+00 0.000e+00
+D2 CHW pump heat                0.000e+00 0.000e+00
+D3 return                       0.000e+00 0.000e+00
+E1 evaporator duty              0.000e+00 0.000e+00
+E2 PLR                          0.000e+00 0.000e+00
+E3 chiller power                0.000e+00 0.000e+00
+E4 condenser duty               0.000e+00 0.000e+00
+E5 condenser outlet             0.000e+00 0.000e+00
+F1 CW pump                      0.000e+00 0.000e+00
+F2 CW pump heat                 0.000e+00 0.000e+00
+F3 rejection                    0.000e+00 0.000e+00
+F4 tower inlet                  0.000e+00 0.000e+00
+G1 tower transfer               4.138e-11 4.138e-14
+G2 dry-air flow                 0.000e+00 0.000e+00
+G3 tower fan                    0.000e+00 0.000e+00
+H1 inlet humidity               0.000e+00 0.000e+00
+H2 inlet enthalpy               0.000e+00 0.000e+00
+H3 drift                        0.000e+00 0.000e+00
+H4 liquid discharge             0.000e+00 0.000e+00
+H5 makeup                       0.000e+00 0.000e+00
+H6 air energy                   3.412e-05 3.412e-12
+H7 evaporation                  0.000e+00 0.000e+00
+I1 solute                       5.551e-17 5.551e-17
+J1 distribution                 0.000e+00 0.000e+00
+J2 grid                         0.000e+00 0.000e+00
+K1 independent air balance      0.000e+00 0.000e+00
+K2 independent CHW balance     -1.863e-09 1.863e-16
+K3 independent total thermal balance -1.863e-09 1.863e-16
+K4 water level                  0.000e+00 0.000e+00
+K5 integrated solute            4.552e-15 3.035e-17
+
+ recirculation
+pit        10028966.36
+mit        845.4530582
+ma         803.1804053
+tin        24.62060475
+tex        36.41209495
+tra        36.41209495
+tci        36.89648594
+qcoil      10420354.04
+mchw       442.2036384
+tr         17.74873287
+pchw       257085.291
+hchw       205668.2328
+qch        10626022.27
+pl         0.8855018557
+pch        1628223.128
+pcw        150000
+hcw        120000
+tcond      33.88606276
+tcr        33.93390965
+qrej       12374245.4
+st         0.4440633705
+ptf        13134.88008
+mda        355.2506964
+win        0.01705988274
+tout       32.21291414
+e          17.79175524
+drift      0.0216
+b          5
+makeup     22.81335524
+c1         0.4017878765
+pd         602319.8261
+pg         13171117.16
+pue        1.313307542
+wue        2.274746411
+qa         12734933.77
+pinch      10337.73234
+latent     0.9690272492
+max scaled residual 3.417767584323883e-12
+A1 IT power                     0.000e+00 0.000e+00
+A2 server airflow               0.000e+00 0.000e+00
+A3 IT heat                      0.000e+00 0.000e+00
+B1 CRAH airflow                 0.000e+00 0.000e+00
+B2 recirculation                0.000e+00 0.000e+00
+B3 bypass                       0.000e+00 0.000e+00
+B4 inlet mixing                 3.638e-12 3.638e-16
+B5 exhaust                      0.000e+00 0.000e+00
+B6 return                       0.000e+00 0.000e+00
+B7 fan power                    0.000e+00 0.000e+00
+B8 coil inlet                   0.000e+00 0.000e+00
+C1 air duty                     0.000e+00 0.000e+00
+C2 HX duty                      3.725e-09 3.725e-16
+C3 coil water outlet            0.000e+00 0.000e+00
+D1 CHW pump                     0.000e+00 0.000e+00
+D2 CHW pump heat                0.000e+00 0.000e+00
+D3 return                       0.000e+00 0.000e+00
+E1 evaporator duty              0.000e+00 0.000e+00
+E2 PLR                          0.000e+00 0.000e+00
+E3 chiller power                0.000e+00 0.000e+00
+E4 condenser duty               0.000e+00 0.000e+00
+E5 condenser outlet             0.000e+00 0.000e+00
+F1 CW pump                      0.000e+00 0.000e+00
+F2 CW pump heat                 0.000e+00 0.000e+00
+F3 rejection                    0.000e+00 0.000e+00
+F4 tower inlet                  0.000e+00 0.000e+00
+G1 tower transfer              -3.978e-10 3.978e-13
+G2 dry-air flow                 0.000e+00 0.000e+00
+G3 tower fan                    0.000e+00 0.000e+00
+H1 inlet humidity               0.000e+00 0.000e+00
+H2 inlet enthalpy               0.000e+00 0.000e+00
+H3 drift                        0.000e+00 0.000e+00
+H4 liquid discharge             0.000e+00 0.000e+00
+H5 makeup                       0.000e+00 0.000e+00
+H6 air energy                   3.418e-05 3.418e-12
+H7 evaporation                  0.000e+00 0.000e+00
+I1 solute                       5.551e-17 5.551e-17
+J1 distribution                 0.000e+00 0.000e+00
+J2 grid                         0.000e+00 0.000e+00
+K1 independent air balance     -5.588e-09 5.588e-16
+K2 independent CHW balance     -3.725e-09 3.725e-16
+K3 independent total thermal balance -9.313e-09 9.313e-16
+K4 water level                  0.000e+00 0.000e+00
+K5 integrated solute            3.997e-15 2.665e-17
+
+ cool_part_load
+pit        6500000
+mit        539.5
+ma         566.475
+tin        24
+tex        35.97633476
+tra        35.40603311
+tci        35.64698556
+qcoil      6637312.5
+mchw       230.6281946
+tr         19.95880011
+pchw       88938.39047
+hchw       71150.71237
+qch        6708463.212
+pl         0.8385579015
+pch        792880.7869
+pcw        100000
+hcw        80000
+tcond      28.48644976
+tcr        28.53429665
+qrej       7581343.999
+st         0.2101426912
+ptf        1391.98363
+mda        168.1141529
+win        0.00747187654
+tout       27.08615893
+e          9.253272427
+drift      0.0144
+b          5
+makeup     14.26767243
+c1         0.3962038531
+pd         356750
+pg         8077273.661
+pue        1.242657486
+wue        2.195026527
+qa         7772936.446
+pinch      6852.651275
+latent     0.8266256298
+max scaled residual 3.164634108543396e-13
+A1 IT power                     0.000e+00 0.000e+00
+A2 server airflow               0.000e+00 0.000e+00
+A3 IT heat                      0.000e+00 0.000e+00
+B1 CRAH airflow                 0.000e+00 0.000e+00
+B2 recirculation                0.000e+00 0.000e+00
+B3 bypass                       0.000e+00 0.000e+00
+B4 inlet mixing                 0.000e+00 0.000e+00
+B5 exhaust                      0.000e+00 0.000e+00
+B6 return                       0.000e+00 0.000e+00
+B7 fan power                    0.000e+00 0.000e+00
+B8 coil inlet                   0.000e+00 0.000e+00
+C1 air duty                     0.000e+00 0.000e+00
+C2 HX duty                      2.794e-09 2.794e-16
+C3 coil water outlet            0.000e+00 0.000e+00
+D1 CHW pump                     0.000e+00 0.000e+00
+D2 CHW pump heat                0.000e+00 0.000e+00
+D3 return                       0.000e+00 0.000e+00
+E1 evaporator duty              0.000e+00 0.000e+00
+E2 PLR                          0.000e+00 0.000e+00
+E3 chiller power                0.000e+00 0.000e+00
+E4 condenser duty               0.000e+00 0.000e+00
+E5 condenser outlet             0.000e+00 0.000e+00
+F1 CW pump                      0.000e+00 0.000e+00
+F2 CW pump heat                 0.000e+00 0.000e+00
+F3 rejection                    0.000e+00 0.000e+00
+F4 tower inlet                  0.000e+00 0.000e+00
+G1 tower transfer               7.623e-11 7.623e-14
+G2 dry-air flow                 0.000e+00 0.000e+00
+G3 tower fan                    0.000e+00 0.000e+00
+H1 inlet humidity               0.000e+00 0.000e+00
+H2 inlet enthalpy               0.000e+00 0.000e+00
+H3 drift                        0.000e+00 0.000e+00
+H4 liquid discharge             0.000e+00 0.000e+00
+H5 makeup                       0.000e+00 0.000e+00
+H6 air energy                  -3.165e-06 3.165e-13
+H7 evaporation                  0.000e+00 0.000e+00
+I1 solute                       0.000e+00 0.000e+00
+J1 distribution                 0.000e+00 0.000e+00
+J2 grid                         0.000e+00 0.000e+00
+K1 independent air balance      1.863e-09 1.863e-16
+K2 independent CHW balance      9.313e-10 9.313e-17
+K3 independent total thermal balance  2.794e-09 2.794e-16
+K4 water level                  0.000e+00 0.000e+00
+K5 integrated solute           -1.221e-15 8.142e-18
+
+ infeasible
+Expected rejection: CRAH coil: no bracketed root on [100, 600]
