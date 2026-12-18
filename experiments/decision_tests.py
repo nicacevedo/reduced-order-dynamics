@@ -84,9 +84,10 @@ def day_inputs():
     return out
 
 
-def flex_setup(L):
+def flex_setup(L, flex=None):
     """Flexible arrivals a_h, flexible total F (grid), service options per hour."""
-    F = STEP / 1e6 * round(FLEX * L.sum() / 1e6 / (STEP / 1e6))          # MWh on the 0.5 grid
+    flex = FLEX if flex is None else flex
+    F = STEP / 1e6 * round(flex * L.sum() / 1e6 / (STEP / 1e6))          # MWh on the 0.5 grid
     a = F * 1e6 * L / L.sum()                                              # W arriving each hour
     base = L - a
     smax = np.floor(np.minimum(P_MAX - base, F * 1e6) / STEP + 1e-9).astype(int)
@@ -95,11 +96,12 @@ def flex_setup(L):
 
 def grid_task(job):
     from rod.plants.skeleton import Options, SkeletonPlant
-    site, day, model, hours = job
+    site, day, model, hours = job[:4]
+    flex = job[4] if len(job) > 4 else FLEX
     plant = SkeletonPlant(Options(*model.split("+")))
     p0 = plant.p
     L = hours.p_it.to_numpy()
-    F, a, base, smax = flex_setup(L)
+    F, a, base, smax = flex_setup(L, flex)
     rows = []
     import time
     for h, r in hours.iterrows():
@@ -114,7 +116,7 @@ def grid_task(job):
                 rows.append(dict(site=site, day=day, model=model, h=h, k=k, o=o, status=res.status,
                                  p_it=p_it, p_fac=v.get("p_facility", np.nan), e=v.get("e", np.nan),
                                  drift=v.get("drift", np.nan), tdb=r.tdb, twb=r.twb, t_req=t0 + o,
-                                 t_cws=v.get("t_cws", np.nan), t_solve=time.perf_counter() - t1))
+                                 t_cws=v.get("t_cws", np.nan), t_solve=time.perf_counter() - t1, flex=flex))
     return rows
 
 

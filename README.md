@@ -51,7 +51,9 @@ python -m experiments.decision_tests --grid   # ~4 min, parallel: R1 plant grid 
 python -m experiments.decision_tests          # seconds: audit, price vs cap, matrix, margins, repair
 python -m experiments.pilot_information       # ~2 min: Almería tower, 0/1/2 campaigns held out
 python -m experiments.calibration_transfer    # seconds: Houston-matched model used elsewhere
-python -m experiments.figures                 # deck figures F1-F18 -> docs/results/figures/
+python -m experiments.lever_tests --grid      # ~1 min: 60 days, fast tower models, IT shift 0-30%
+python -m experiments.lever_tests             # ~4 min (--quick: ~30 s): lever, fixed caps, information by decisions
+python -m experiments.figures                 # deck figures F1-F20 -> docs/results/figures/
 python -m experiments.dashboard          # docs/results/dashboard.html (needs the runs above)
 ```
 

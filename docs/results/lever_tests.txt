@@ -1,0 +1,38 @@
+Lever tests: is a plan reliable when model error is smaller than what the operator can move?
+==============================================================================
+days: {'golden_2019': 20, 'houston_2023': 20, 'phoenix_2023': 20}; fixed caps [m3/day]: golden 329, houston 299, phoenix 363
+
+B. Fixed permit cap, IT fixed (f = 0), 60 days: outcome counts by reference
+outcome                      feasible  false feasibility  missed feasibility  correct exclusion  unknown
+ref           model                                                                                     
+WT1-braun+CH1 WT0+CH1              18                 10                  20                  7        5
+              WT1-sat+CH1          35                  0                   9                 11        5
+WT1-sat+CH1   WT0+CH1              13                 15                  16                 11        5
+              WT1-braun+CH1        19                 25                   0                 11        5
+
+C. Value of information scored by decisions: fixed fraction in Phoenix, fixed cap, f = 0
+  reference WT1-sat+CH1: Houston hours 1738, annual factor 0.966, hourly a,b,c = 0.463, +0.0678/K, -0.0551/K
+    none    water error median -21.1% | feasible: 6  false feasibility: 10  missed feasibility: 2  correct exclusion: 1  unknown: 1
+    annual  water error median -23.8% | feasible: 7  false feasibility: 11  missed feasibility: 1  correct exclusion: 0  unknown: 1
+    hourly  water error median  +1.6% | feasible: 5  false feasibility: 0  missed feasibility: 6  correct exclusion: 8  unknown: 1
+  reference WT1-braun+CH1: Houston hours 1738, annual factor 0.835, hourly a,b,c = 0.521, +0.0367/K, -0.0276/K
+    none    water error median  -2.0% | feasible: 8  false feasibility: 8  missed feasibility: 2  correct exclusion: 1  unknown: 1
+    annual  water error median -18.1% | feasible: 10  false feasibility: 9  missed feasibility: 0  correct exclusion: 0  unknown: 1
+    hourly  water error median  -1.0% | feasible: 10  false feasibility: 1  missed feasibility: 3  correct exclusion: 5  unknown: 1
+
+A uses 30 days, shares (0.0, 0.1, 0.2, 0.3)
+
+A. Lever strength vs model error (cap q50 and fixed cap; shares of day-reference pairs)
+  WT0+CH1        flex   0%  lever 10.4%  |error| 20.9%  error/lever  2.00 | q50: breaks  30% misses  57% | fixed: breaks  17% misses  25%  (n=60)
+  WT0+CH1        flex  10%  lever 10.5%  |error| 21.2%  error/lever  2.01 | q50: breaks  28% misses  62% | fixed: breaks  17% misses  25%  (n=60)
+  WT0+CH1        flex  20%  lever 10.5%  |error| 21.1%  error/lever  2.00 | q50: breaks  25% misses  65% | fixed: breaks  17% misses  25%  (n=60)
+  WT0+CH1        flex  30%  lever 10.6%  |error| 19.6%  error/lever  1.85 | q50: breaks  23% misses  67% | fixed: breaks  13% misses  25%  (n=60)
+  WT1-braun+CH1  flex   0%  lever 10.2%  |error| 10.0%  error/lever  0.98 | q50: breaks  73% misses   0% | fixed: breaks  47% misses   0%  (n=30)
+  WT1-braun+CH1  flex  10%  lever 10.3%  |error|  9.5%  error/lever  0.93 | q50: breaks  67% misses   0% | fixed: breaks  43% misses   0%  (n=30)
+  WT1-braun+CH1  flex  20%  lever 10.4%  |error|  9.0%  error/lever  0.86 | q50: breaks  67% misses   0% | fixed: breaks  40% misses   0%  (n=30)
+  WT1-braun+CH1  flex  30%  lever 10.4%  |error|  9.0%  error/lever  0.86 | q50: breaks  63% misses   0% | fixed: breaks  30% misses   0%  (n=30)
+  WT1-sat+CH1    flex   0%  lever 10.6%  |error|  9.4%  error/lever  0.89 | q50: breaks   0% misses  63% | fixed: breaks   0% misses  17%  (n=30)
+  WT1-sat+CH1    flex  10%  lever 10.6%  |error|  8.9%  error/lever  0.84 | q50: breaks   0% misses  60% | fixed: breaks   0% misses  17%  (n=30)
+  WT1-sat+CH1    flex  20%  lever 10.7%  |error|  8.5%  error/lever  0.79 | q50: breaks   0% misses  57% | fixed: breaks   0% misses  13%  (n=30)
+  WT1-sat+CH1    flex  30%  lever 10.7%  |error|  8.4%  error/lever  0.78 | q50: breaks   0% misses  47% | fixed: breaks   0% misses  13%  (n=30)
+  correlation of error/lever with (breaks + misses) at q50 across rows: +0.93

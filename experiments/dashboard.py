@@ -427,7 +427,7 @@ def section_tower():
 </div>
 <h3>Hot-dry day, +3 K on dry and wet bulb: does water per kWh rise or fall?</h3>
 {table(["load", "closure", "base L/kWh", "+3 K", "change", "change, airflow frozen", "G/L"], hrows, "num small")}
-<p class="note">At part load the tower holds its 4 K approach with less air when the air is warmer (G/L falls), so less of the air's sensible heat goes into evaporation and water per kWh falls 2–5%. With airflow frozen, or at full load with the fan already at 100%, it rises 2–3%. Physics of the control, not a closure artefact; all three closures agree in sign. The weather response has no universal sign.</p>
+<p class="note">At part load the tower holds its 4 K approach with less air when the air is warmer (G/L falls), so less of the air's sensible heat goes into evaporation and water per kWh falls 2–5%. With airflow frozen, or at full load with the fan already at 100%, it rises 2–3%. In this model the sign follows the control (how much air the fan must move), and all three closures agree on it; it has not been tested against measurements. The weather response has no universal sign.</p>
 </section>"""
 
 
@@ -468,7 +468,7 @@ def section_evidence():
         "<b>Dry and hybrid rejection, liquid cooling, upstream water.</b> Not in the skeleton yet; the water–electricity trade-off (59–76 kWh per m³ in pue_wue) is still conditional on the legacy reference.",
     ]
     return f"""
-<section id="evidence"><h2>11 · Evidence status and what to do next</h2>
+<section id="evidence"><h2>12 · Evidence status and what to do next</h2>
 {table(["claim", "against", "result", "status"], ev, "small")}
 <h3>Gaps, in order of value</h3><ol class="gaps">{''.join(f'<li>{g}</li>' for g in gaps)}</ol>
 </section>"""
@@ -494,6 +494,14 @@ def section_domain():
 <div>{table(["site", "hours", "inside pilot hull", "Poppe/sat water, inside", "outside"], rows, "num small")}
 <p class="note">Most Houston hours lie outside the pilot's range of dryness and air-to-water ratio. Even inside it, Poppe and sat-exit differ by ~20% in Houston and Phoenix, although both match the pilot within 4.7%: the hull covers two inputs only, and the plant runs at other heat loads and temperatures. Pilot agreement does not settle which model is right at plant operating points.</p></div></div>
 </section>"""
+
+
+def lever_tables():
+    A = pd.read_csv(FIG / "lever_strength.csv")
+    rows = [[PLAN_NAME[r.model], f"{r.flex:.0%}", f"{r.lever_median:.1%}", f"{r.err_median:.1%}", f"{r.ratio:.2f}",
+             f"{r.ff_q50:.0%}", f"{r.missed_q50:.0%}", f"{r.ff_fixed:.0%}", f"{r.missed_fixed:.0%}"] for r in A.itertuples()]
+    return table(["model", "IT shiftable", "lever", "|error|", "error/lever", "breaks (q50)", "misses (q50)",
+                  "breaks (fixed)", "misses (fixed)"], rows, "num small")
 
 
 PLAN_NAME = {"WT0+CH1": "fixed fraction", "WT1-sat+CH1": "sat. exit", "WT1-braun+CH1": "Braun", "WT2-poppe+CH1": "Poppe"}
@@ -525,7 +533,14 @@ def section_decisions():
 {img("F16", "Safety margin: planning to (1 − δ) × cap trades violations for days with no plan.")}</div>
 <p class="note">No margin makes the fixed-fraction model safe without leaving almost no feasible plan: its error is larger than the range the lever can move. Cross-fitting (docs/results/decision_tests.txt §4) finds no δ ≤ 50% with zero training violations for it. Caveats: 18 days, one lever, one tariff, caps set from each reference's own range.</p>
 </section>
-<section id="information"><h2>10 · Information and transfer</h2>
+<section id="lever"><h2>10 · Error vs lever, fixed caps, information scored by decisions</h2>
+<p class="lead">status: model, synthetic plant, cross-reference (sat-exit and Braun as references; Poppe excluded: ~500 s of solves per flexible-load day). 60 days (20 per site); docs/results/lever_tests.txt.</p>
+{lever_tables()}
+<div class="grid2">{img("F20", "One fixed daily makeup cap per site (median priced makeup of the references), 60 days, IT fixed.")}
+{img("F19", "Fixed-fraction model corrected with Houston data, then capped decisions in Phoenix (fixed cap).")}</div>
+<p class="note">Fixed caps: false feasibility is not an artefact of setting caps inside each reference's range; with one permit-style cap, the model that under-predicts water still breaks it on many days and the one that over-predicts misses feasible plans; hot days become correct exclusions. Information: one annual factor from Houston does not help in Phoenix (and moves the water error the wrong way against Braun); an hourly correction on dry and wet bulb removes nearly all false feasibility, turning unsafe plans into correct exclusions at the price of more missed feasibility. Lever: shifting up to 30% of IT load within ±6 h barely enlarges the range of daily makeup the operator controls (≈10% → ≈11%), so it cannot test "error vs lever" by itself; failures track error/lever across models, which is mostly the difference in model error.</p>
+</section>
+<section id="information"><h2>11 · Information and transfer</h2>
 <p class="lead">Pilot: status measured data (airflow read in Hz, inferred). Transfer: status model, synthetic plant, model-to-model.</p>
 <div class="grid2">{img("F17", "Pilot tower, each campaign held out in turn: error with 0, 1 or 2 measured campaigns.")}
 {img("F18", "Fixed-fraction model scaled to match Poppe in Houston, then used elsewhere (10 MW).")}</div>
@@ -568,6 +583,7 @@ ol.gaps li{margin-bottom:6px;max-width:980px}code{font-size:12px;background:var(
 def messages(A, dh):
     hp = {s: A[s, "const_10MW", HEADLINE] for s in SITES}
     d = dh["WT2-poppe", "design 35/24"].values
+    P = pd.read_csv(RES / "figures" / "F15.csv").set_index("model")
     m = [
         ("Site water is mostly accounting.",
          f"WUE = heat rejected per IT kWh ({d['q_rej'] / d['it']:.2f}) × wet share (1) × evaporative fraction "
@@ -582,8 +598,14 @@ def messages(A, dh):
          "Tower closure moves annual water −6% to +30% and PUE &lt;0.1%; chiller model moves PUE 3–5% and water &lt;5%. A fixed latent fraction is wrong in either direction depending on climate.", "model"),
         ("Weather effects have no universal sign.",
          "+3 K on a hot-dry day: water per kWh −2 to −5% at part load (less airflow needed), +2 to +3% at full load (fan saturated).", "conditional"),
-        ("Coverage, not accuracy, is the binding gap.",
-         "Cold, part-load and warm-condenser hours are flagged rather than modeled; the earlier v6 plant solves 0–78% of real hours. The missing hours are where economizers matter most.", "model"),
+        ("A price forgives model error; a cap does not.",
+         f"New plant, 18 days: median priced regret {P.priced_regret_median.min():.2%}–{P.priced_regret_median.max():.2%}, yet at a mid cap "
+         f"Braun breaks it on {P.loc['WT1-braun+CH1', 'false feasibility']} of {P.loc['WT1-braun+CH1', 'n']} day-references and sat-exit misses a feasible plan on "
+         f"{P.loc['WT1-sat+CH1', 'missed feasibility']}. The sign of the water error decides which failure.", "model"),
+        ("Model error must be smaller than what the operator can move.",
+         "Setpoint and CoC move daily makeup by ~10%; model water errors are 4–17%. No margin up to 50% makes the fixed-fraction plan safe without leaving no plan.", "model"),
+        ("More data fixes parameters, not structure.",
+         "Pilot: one measured campaign brings every tower model to ~0.4 K; a second adds nothing; Braun's water bias stays. Matching Houston makes the fixed-fraction model worse in Phoenix.", "validated"),
     ]
     return "".join(f'<div class="msg"><b>{a}</b>{b} {tag(t)}</div>' for a, b, t in m)
 
@@ -617,7 +639,7 @@ def main():
 <title>Data-center energy–water model: results</title>
 <meta name="claude:search" content="A one-page results report for a reduced-order energy and water model of a synthetic 10 MW data center. It shows the heat and water chain at one hour, each subsystem and device, weather and load inputs, annual PUE and WUE with peaks and coverage, and cooling-tower validation against pilot measurements. Static charts and tables on white, with evidence tags.">
 <style>{CSS}</style></head><body>
-<nav><a href="#top">Messages</a><a href="#system">System</a><a href="#devices">Devices</a><a href="#maps">Mappings</a><a href="#inputs">Inputs</a><a href="#annual">Annual &amp; peaks</a><a href="#tower">Tower evidence</a><a href="#domain">Pilot domain</a><a href="#decisions">Decisions</a><a href="#information">Information</a><a href="#evidence">Evidence &amp; next</a></nav>
+<nav><a href="#top">Messages</a><a href="#system">System</a><a href="#devices">Devices</a><a href="#maps">Mappings</a><a href="#inputs">Inputs</a><a href="#annual">Annual &amp; peaks</a><a href="#tower">Tower evidence</a><a href="#domain">Pilot domain</a><a href="#decisions">Decisions</a><a href="#lever">Lever &amp; caps</a><a href="#information">Information</a><a href="#evidence">Evidence &amp; next</a></nav>
 <main id="top">
 <h1>Data-center energy–water reduced-order model: results</h1>
 <p class="lead">Synthetic 10 MW wet-tower plant (spec v6/v7 skeleton), measured weather at three US sites. One subsystem, the wet tower, has been compared with measurements; everything else is model output with stated status.

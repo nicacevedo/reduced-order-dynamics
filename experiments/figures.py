@@ -1,4 +1,4 @@
-"""Deck figures F1-F18: SVG + PNG (1600 x 900 px) + CSV of the plotted values.
+"""Deck figures F1-F20: SVG + PNG (1600 x 900 px) + CSV of the plotted values.
 
 python -m experiments.figures            # all figures whose inputs exist
 python -m experiments.figures F5 F11     # selected figures
@@ -609,12 +609,13 @@ def F16():
     f, ax = fig()
     for m, c in (("WT1-braun+CH1", WATER), ("WT0+CH1", ELEC)):
         y = M[M.model == m].sort_values("delta")
-        ax.plot(y.delta * 100, y.viol * 100, marker="o", ms=10, lw=3.5, color=c, label=f"{PLAN[m][0]}: plan breaks the cap")
-        ax.plot(y.delta * 100, y.no_plan * 100, marker="o", ms=8, lw=2.5, ls="--", color=c, label=f"{PLAN[m][0]}: no plan found")
-    ax.set_xscale("symlog", linthresh=1)
-    ax.set_xticks([0, 1, 2, 5, 10, 20, 50], ["0", "1", "2", "5", "10", "20", "50"])
-    ax.set_xlim(-0.2, 60)
-    ax.set_xlabel("safety margin δ: plan to (1 − δ) × cap [%]")
+        x = np.arange(len(y))                                  # categorical: δ values are not evenly spaced
+        ax.plot(x, y.viol * 100, marker="o", ms=10, lw=3.5, color=c, label=f"{PLAN[m][0]}: plan breaks the cap")
+        ax.plot(x, y.no_plan * 100, marker="o", ms=8, lw=2.5, ls="--", color=c, label=f"{PLAN[m][0]}: no plan found")
+    ds = sorted(M.delta.unique())
+    ax.set_xticks(range(len(ds)), [f"{d * 100:g}" for d in ds])
+    ax.set_xlim(-0.3, len(ds) - 0.7)
+    ax.set_xlabel("safety margin δ: plan to (1 − δ) × cap [%] (uneven steps)")
     ax.set_ylabel("returned plans (solid) / days (dashed) [%]")
     ax.set_ylim(-3, 103)
     ax.legend(frameon=False, fontsize=18, loc="center right")
@@ -678,7 +679,55 @@ def F18():
          "common sampled hours)", "model; model-to-model", "python -m experiments.figures F18")
 
 
-ALL = [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18]
+def _outcome_bars(ax, rows, labels):
+    order = [("feasible", WATER), ("false feasibility", ELEC), ("missed feasibility", "#E3B58C"),
+             ("correct exclusion", "#8FC3DC"), ("unknown", GRIDC)]
+    for i, r in enumerate(rows):
+        left = 0
+        for o, c in order:
+            v = r.get(o, 0)
+            ax.barh(i, v, left=left, color=c, height=0.6, label=o if i == 0 else None)
+            if v >= 2:
+                ax.text(left + v / 2, i, str(v), ha="center", va="center", fontsize=19,
+                        color="white" if c in (WATER, ELEC) else INK)
+            left += v
+    ax.set_yticks(range(len(rows)), labels)
+    ax.invert_yaxis()
+    ax.grid(False)
+    ax.legend(frameon=False, ncol=3, fontsize=17, loc="upper left", bbox_to_anchor=(0, -0.12))
+
+
+def F19():
+    p = FIGD / "lever_calibration.csv"
+    if not p.exists():
+        return
+    C = pd.read_csv(p)
+    f, ax = fig()
+    rows = C.to_dict("records")
+    _outcome_bars(ax, rows, [f"{r['calibration']} · check in {PLAN[r['ref']][0]}\n(water error {r['water_error_median']:+.0%})"
+                             for r in rows])
+    ax.set_xlabel("Phoenix days under a fixed daily makeup cap")
+    f.subplots_adjust(left=0.33, right=0.97, top=0.95, bottom=0.27)
+    save(f, "F19", C, "value of information scored by decisions: fixed-fraction model corrected with Houston data "
+         "(none / annual factor / hourly on dry and wet bulb), capped decisions in Phoenix", "model; cross-reference",
+         "python -m experiments.figures F19")
+
+
+def F20():
+    p = FIGD / "lever_fixed_cap.csv"
+    if not p.exists():
+        return
+    B = pd.read_csv(p)
+    f, ax = fig()
+    rows = B.to_dict("records")
+    _outcome_bars(ax, rows, [f"plan with {PLAN[r['model']][0]}\ncheck in {PLAN[r['ref']][0]}" for r in rows])
+    ax.set_xlabel("days under one fixed daily makeup cap per site (60 days, IT fixed)")
+    f.subplots_adjust(left=0.3, right=0.97, top=0.95, bottom=0.27)
+    save(f, "F20", B, "fixed permit cap (one per site): outcomes by planning and checking model", "model; cross-reference",
+         "python -m experiments.figures F20")
+
+
+ALL = [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20]
 
 
 def main():
@@ -694,10 +743,11 @@ def main():
                  "Scope: synthetic 10 MW plant; measured weather and ESIF load shape; only the tower is compared with "
                  "measurements.", "", "| id | content | status | command | CSV |", "|---|---|---|---|---|"]
         lines += [f"| {a} | {b} | {c} | `{d}` | {e} |" for a, b, c, d, e in README]
-        lines += ["", "Result tables written by the experiments (inputs to F13-F18): `r1_audit.csv`, `r1_outcomes.csv`, "
+        lines += ["", "Result tables written by the experiments (inputs to F13-F20): `r1_audit.csv`, `r1_outcomes.csv`, "
                   "`r1_margins_insample.csv`, `r1_margins_crossfit.csv`, `r1_runtime.csv` (`python -m experiments.decision_tests`), "
                   "`pilot_information.csv` (`python -m experiments.pilot_information`), `calibration_transfer.csv` "
-                  "(`python -m experiments.calibration_transfer`). Plant figures (F5-F9, F11) use every 5th hour of each year; "
+                  "(`python -m experiments.calibration_transfer`), `lever_strength.csv`, `lever_fixed_cap.csv`, "
+                  "`lever_calibration.csv` (`python -m experiments.lever_tests`). Plant figures (F5-F9, F11) use every 5th hour of each year; "
                   "the full 8,760-hour run (`ROD_STRIDE=1`) was not run."]
         (OUT / "README.md").write_text("\n".join(lines) + "\n")
 

@@ -1,0 +1,7 @@
+ref,calibration,n,water_error_median,feasible,false feasibility,missed feasibility,correct exclusion,unknown,status
+WT1-sat+CH1,none,20,-0.21121825345085826,6,10,2,1,1,"model; synthetic plant, cross-reference"
+WT1-sat+CH1,annual,20,-0.23819912398771936,7,11,1,0,1,"model; synthetic plant, cross-reference"
+WT1-sat+CH1,hourly,20,0.015864408262344115,5,0,6,8,1,"model; synthetic plant, cross-reference"
+WT1-braun+CH1,none,20,-0.020253374898651328,8,8,2,1,1,"model; synthetic plant, cross-reference"
+WT1-braun+CH1,annual,20,-0.18142577944872937,10,9,0,0,1,"model; synthetic plant, cross-reference"
+WT1-braun+CH1,hourly,20,-0.009917432520784511,10,1,3,5,1,"model; synthetic plant, cross-reference"
