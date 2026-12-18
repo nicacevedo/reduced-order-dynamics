@@ -1,0 +1,87 @@
+E2/E3: conservation and annual coverage of the skeleton plant and the v6 reference.
+==============================================================================
+weather QC:
+  golden_2019: reports=279692, dropouts_removed=2268, elevation_m=1730.0, hours_with_reports=8675, hours_after_gap_fill=8690, hours_missing=70
+  houston_2023: reports=11990, fm15_reports=8756, station_pressure_share=0.998972133394244, accepted_reports=8751, elevation_m=27.5, hours_with_reports=8749, hours_after_gap_fill=8760, hours_missing=0
+  phoenix_2023: reports=11136, fm15_reports=8752, station_pressure_share=0.9996572212065814, accepted_reports=8719, elevation_m=339.2, hours_with_reports=8718, hours_after_gap_fill=8760, hours_missing=0
+sampled weather (every 5th hour): tdb / twb percentiles 1-50-99, pressure
+  golden_2019   tdb  -11.0   10.3   33.1   twb  -12.1    4.5   17.9   p   82.2 kPa
+  houston_2023  tdb    3.3   22.8   37.8   twb    2.3   20.3   26.8   p  101.2 kPa
+  phoenix_2023  tdb    6.1   25.0   45.6   twb    2.4   12.8   23.1   p   97.3 kPa
+
+E3 coverage and annual totals over each configuration's solved hours, load = const_10MW
+(hours = sampled hours; totals x5; water_share_non_ok = share of water from limited or
+ unsupported-but-solved hours)
+                               n    ok  limited  unsupported  failed  missing    it_MWh   PUE   cons_m3     wd_m3  WUE_cons  WUE_wd  water_share_non_ok  max_rel_balance
+site         config                                                                                                                                                     
+golden_2019  WT0+CH0        1752  1445        0          293       0       14  8.69e+04 1.338  1.59e+05 2.117e+05     1.829   2.436              0.1686        1.392e-16
+             WT0+CH1        1752  1445        0          293       0       14  8.69e+04 1.283 1.521e+05 2.025e+05      1.75    2.33              0.1685        4.351e-16
+             WT1-sat+CH1    1752  1274      171          293       0       14  8.69e+04 1.273 1.351e+05 1.798e+05     1.554    2.07              0.2765        1.144e-13
+             WT1-braun+CH1  1752  1253      192          293       0       14  8.69e+04 1.273 1.192e+05 1.587e+05     1.372   1.827              0.2759        1.143e-13
+             WT2-poppe+CH1  1752  1262      183          293       0       14  8.69e+04 1.273 1.272e+05 1.693e+05     1.463   1.948                0.28        1.105e-13
+             WT1-braun+CH2  1752  1243      202          293       0       14  8.69e+04  1.29 1.209e+05 1.609e+05     1.391   1.851              0.2827        4.295e-16
+             v6-reference   1752     0        0         1738       0       14         0   NaN         0         0       NaN     NaN                 NaN              NaN
+houston_2023 WT0+CH0        1752  1752        0            0       0        0  8.76e+04 1.338 1.609e+05 2.143e+05     1.837   2.446                   0        1.392e-16
+             WT0+CH1        1752  1752        0            0       0        0  8.76e+04 1.309 1.572e+05 2.093e+05     1.794    2.39                   0        7.024e-16
+             WT1-sat+CH1    1752   926      826            0       0        0  8.76e+04 1.308 1.474e+05 1.963e+05     1.683   2.241              0.4703         1.03e-13
+             WT1-braun+CH1  1752   846      906            0       0        0  8.76e+04 1.309  1.28e+05 1.704e+05     1.461   1.946              0.5162        1.083e-13
+             WT2-poppe+CH1  1752   837      915            0       0        0  8.76e+04 1.309 1.352e+05 1.801e+05     1.544   2.055              0.5196        1.113e-13
+             WT1-braun+CH2  1752   408      593          751       0        0   8.1e+04 1.311 1.188e+05 1.581e+05     1.466   1.952              0.7882         3.24e-15
+             v6-reference   1752  1374        0          378       0        0  6.87e+04 1.304  1.08e+05 1.424e+05     1.573   2.073                   0              NaN
+phoenix_2023 WT0+CH0        1752  1752        0            0       0        0  8.76e+04 1.338 1.604e+05 2.136e+05     1.831   2.439                   0        1.392e-16
+             WT0+CH1        1752  1752        0            0       0        0  8.76e+04 1.289 1.542e+05 2.054e+05     1.761   2.345                   0        6.992e-16
+             WT1-sat+CH1    1752   998      754            0       0        0  8.76e+04 1.286 2.109e+05  2.81e+05     2.408   3.208              0.5698         1.12e-13
+             WT1-braun+CH1  1752  1001      751            0       0        0  8.76e+04 1.287 1.577e+05   2.1e+05       1.8   2.397              0.5143         1.07e-13
+             WT2-poppe+CH1  1752  1045      707            0       0        0  8.76e+04 1.286 1.642e+05 2.187e+05     1.875   2.497              0.4835        1.085e-13
+             WT1-braun+CH2  1752   949      693          110       0        0 8.495e+04   1.3 1.528e+05 2.034e+05     1.798   2.395              0.5307        5.805e-14
+             v6-reference   1752   947        0          805       0        0 4.735e+04 1.278 9.692e+04 1.206e+05     2.047   2.547                   0              NaN
+
+E3 coverage and annual totals over each configuration's solved hours, load = esif_shape
+(hours = sampled hours; totals x5; water_share_non_ok = share of water from limited or
+ unsupported-but-solved hours)
+                               n    ok  limited  unsupported  failed  missing    it_MWh   PUE   cons_m3     wd_m3  WUE_cons  WUE_wd  water_share_non_ok  max_rel_balance
+site         config                                                                                                                                                     
+golden_2019  WT0+CH0        1752  1437        0          288       0       27 5.464e+04 1.348 1.006e+05 1.339e+05     1.841    2.45              0.1675        1.357e-15
+             WT0+CH1        1752  1437        0          288       0       27 5.464e+04 1.283 9.549e+04 1.271e+05     1.747   2.325              0.1674        1.477e-15
+             WT1-sat+CH1    1752  1162        0          563       0       27 3.866e+04 1.271 6.757e+04 8.992e+04     1.748   2.326             0.01233        1.297e-15
+             WT1-braun+CH1  1752  1222        0          503       0       27 4.095e+04 1.271 6.129e+04 8.154e+04     1.497   1.991             0.02112        1.296e-15
+             WT2-poppe+CH1  1752  1212        0          513       0       27 4.062e+04 1.271 6.359e+04  8.46e+04     1.565   2.083             0.02287        1.297e-15
+             WT1-braun+CH2  1752  1249      184          292       0       27 5.441e+04 1.292 7.723e+04 1.027e+05     1.419   1.888               0.197        6.335e-14
+             v6-reference   1752     0        0         1725       0       27         0   NaN         0         0       NaN     NaN                 NaN              NaN
+houston_2023 WT0+CH0        1752  1738        0            0       0       14 5.491e+04 1.348 1.015e+05 1.351e+05     1.848    2.46                   0        1.587e-15
+             WT0+CH1        1752  1738        0            0       0       14 5.491e+04 1.309  9.84e+04 1.309e+05     1.792   2.385                   0        1.416e-15
+             WT1-sat+CH1    1752  1694       44            0       0       14 5.491e+04 1.302 9.504e+04 1.265e+05     1.731   2.303              0.0272        1.101e-13
+             WT1-braun+CH1  1752  1637      101            0       0       14 5.491e+04 1.303 8.224e+04 1.094e+05     1.498   1.993             0.06068        1.114e-13
+             WT2-poppe+CH1  1752  1652       86            0       0       14 5.491e+04 1.303  8.65e+04 1.151e+05     1.575   2.096             0.05181        1.103e-13
+             WT1-braun+CH2  1752  1047      116          575       0       14 5.491e+04 1.315  8.29e+04 1.103e+05      1.51   2.009              0.4396        1.055e-14
+             v6-reference   1752     6        0         1732       0       14     268.1 1.254     413.9     563.9     1.544   2.103                   0              NaN
+phoenix_2023 WT0+CH0        1752  1738        0            0       0       14 5.491e+04 1.348 1.012e+05 1.347e+05     1.843   2.452                   0        1.357e-15
+             WT0+CH1        1752  1738        0            0       0       14 5.491e+04  1.29 9.654e+04 1.285e+05     1.758    2.34                   0        1.272e-15
+             WT1-sat+CH1    1752  1655       78            5       0       14 5.485e+04 1.282 1.428e+05 1.902e+05     2.604   3.468             0.08378        1.078e-13
+             WT1-braun+CH1  1752  1671       62            5       0       14 5.485e+04 1.282 1.062e+05 1.413e+05     1.936   2.576             0.05389        1.108e-13
+             WT2-poppe+CH1  1752  1704       29            5       0       14 5.485e+04 1.281 1.097e+05  1.46e+05         2   2.662             0.02465        1.132e-13
+             WT1-braun+CH2  1752  1602       85           51       0       14 5.491e+04 1.302 1.078e+05 1.434e+05     1.963   2.613              0.1067        7.831e-15
+             v6-reference   1752     3        0         1735       0       14     134.7 1.253     192.1     267.1     1.427   1.984                   0              NaN
+
+E2 conservation: largest |balance| / facility power over all solved skeleton hours
+  1.14e-13 over 60955 hour-solves
+
+Reasons for non-ok hours (top 6 per configuration, all sites and loads)
+  WT0+CH0: sub-freezing inlet air; icing/plume/fan-off not modeled; values extrapolated x581
+  WT0+CH1: sub-freezing inlet air; icing/plume/fan-off not modeled; values extrapolated x581
+  WT1-sat+CH1: fan at limit; CW supply floats (loop closed by fixed point) x1873 | after cw_pump x548 | sub-freezing inlet air; icing/plume/fan-off not modeled; values extrapolated x313
+  WT1-braun+CH1: fan at limit; CW supply floats (loop closed by fixed point) x2012 | after cw_pump x475 | sub-freezing inlet air; icing/plume/fan-off not modeled; values extrapolated x326
+  WT2-poppe+CH1: fan at limit; CW supply floats (loop closed by fixed point) x1920 | after cw_pump x486 | sub-freezing inlet air; icing/plume/fan-off not modeled; values extrapolated x325
+  WT1-braun+CH2: fan at limit; CW supply floats (loop closed by fixed point) x1873 | sub-freezing inlet air; icing/plume/fan-off not modeled; values extrapolated x336 | fan at limit; CW supply floats (loop closed by fixed point); sub-freezing inlet  x240 | after cw_pump x194 | condenser entering 28.6 C outside record 12.8-26.7; EIR curve extrapolated outsi x50 | condenser entering 29.1 C outside record 12.8-26.7; EIR curve extrapolated outsi x49
+  v6-reference: input/command outside synthetic domain x6485 | evaporator flow outside continuous map; bypass only if installed x1628
+
+Same hours for the five CH0/CH1 skeleton configurations (hours solved by all five): WUE
+consumption and withdrawal [L/kWh_IT], PUE, and ratio of consumption to WT2-poppe+CH1
+  golden_2019   const_10MW n=1738  WT0+CH0 1.829/2.436 PUE 1.3379 (1.250)  WT0+CH1 1.750/2.330 PUE 1.2831 (1.196)  WT1-sat+CH1 1.554/2.070 PUE 1.2725 (1.062)  WT1-braun+CH1 1.372/1.827 PUE 1.2728 (0.938)  WT2-poppe+CH1 1.463/1.948 PUE 1.2727 (1.000)
+  golden_2019   esif_shape n=1182  WT0+CH0 1.840/2.449 PUE 1.3465 (1.164)  WT0+CH1 1.748/2.326 PUE 1.2828 (1.106)  WT1-sat+CH1 1.748/2.326 PUE 1.2711 (1.106)  WT1-braun+CH1 1.515/2.016 PUE 1.2713 (0.959)  WT2-poppe+CH1 1.580/2.102 PUE 1.2711 (1.000)
+  houston_2023  const_10MW n=1752  WT0+CH0 1.837/2.446 PUE 1.3379 (1.190)  WT0+CH1 1.794/2.390 PUE 1.3086 (1.162)  WT1-sat+CH1 1.683/2.241 PUE 1.3076 (1.090)  WT1-braun+CH1 1.461/1.946 PUE 1.3086 (0.947)  WT2-poppe+CH1 1.544/2.055 PUE 1.3086 (1.000)
+  houston_2023  esif_shape n=1738  WT0+CH0 1.848/2.460 PUE 1.3478 (1.173)  WT0+CH1 1.792/2.385 PUE 1.3090 (1.138)  WT1-sat+CH1 1.731/2.303 PUE 1.3024 (1.099)  WT1-braun+CH1 1.498/1.993 PUE 1.3034 (0.951)  WT2-poppe+CH1 1.575/2.096 PUE 1.3032 (1.000)
+  phoenix_2023  const_10MW n=1752  WT0+CH0 1.831/2.439 PUE 1.3379 (0.977)  WT0+CH1 1.761/2.345 PUE 1.2894 (0.939)  WT1-sat+CH1 2.408/3.208 PUE 1.2864 (1.284)  WT1-braun+CH1 1.800/2.397 PUE 1.2868 (0.960)  WT2-poppe+CH1 1.875/2.497 PUE 1.2864 (1.000)
+  phoenix_2023  esif_shape n=1733  WT0+CH0 1.843/2.452 PUE 1.3477 (0.921)  WT0+CH1 1.758/2.340 PUE 1.2895 (0.879)  WT1-sat+CH1 2.604/3.468 PUE 1.2818 (1.302)  WT1-braun+CH1 1.936/2.576 PUE 1.2819 (0.968)  WT2-poppe+CH1 2.000/2.662 PUE 1.2813 (1.000)
+
+per-hour rows: data/derived/skeleton_coverage_hours.csv.gz

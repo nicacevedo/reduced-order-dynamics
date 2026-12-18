@@ -1,0 +1,57 @@
+Hot-dry water reversal: is "+3 C -> 1.80 to 1.71 L/kWh" physics or a closure artefact?
+==============================================================================
+calibration k (dimensionless; KaA = k m_da^0.6 m_w^0.4, so k = Braun's c) at the rating:
+  WT1-sat 1.4846  WT1-braun 1.3069  WT2-poppe 1.4597   (pue_wue canonical c = 1.3084)
+hot-dry day: tdb 25.0-41.0 C, twb 17.0-21.0 C, RH 0.15-0.45
+all-latent evaporation Q/h_fg(T_out) on the base day: 1.471 L/kWh
+
+Load 100% of rating (water flow 100%, range 5 K); setpoint control
+  scenario                           model       L/kWh     f0    S/Q Qair/Q    G/L tdb-ta  T_out lim
+  base hot-dry day                   WT1-sat     1.865  1.296  0.243  1.053  0.800   6.86  24.33  24
+  base hot-dry day                   WT1-braun   1.634  1.135  0.135  1.000  0.800   4.10  24.37  24
+  base hot-dry day                   WT2-poppe   1.710  1.188  0.139  1.049  0.800   4.23  24.32  24
+  +3 K on tdb and twb (pue_wue)      WT1-sat     1.913  1.329  0.270  1.059  0.800   7.59  26.52  24  (+2.6%)
+  +3 K on tdb and twb (pue_wue)      WT1-braun   1.670  1.160  0.160  1.000  0.799   4.79  26.52  21  (+2.2%)
+  +3 K on tdb and twb (pue_wue)      WT2-poppe   1.753  1.218  0.163  1.054  0.799   4.90  26.50  21  (+2.5%)
+  +3 K tdb, same humidity ratio      WT1-sat     1.997  1.388  0.329  1.058  0.800   9.14  25.03  24  (+7.1%)
+  +3 K tdb, same humidity ratio      WT1-braun   1.732  1.203  0.203  1.000  0.800   5.91  25.03  24  (+6.0%)
+  +3 K tdb, same humidity ratio      WT2-poppe   1.815  1.261  0.208  1.053  0.800   6.04  24.99  24  (+6.1%)
+  +3 K tdb, same relative humidity   WT1-sat     1.952  1.356  0.297  1.059  0.800   8.31  25.82  24  (+4.7%)
+  +3 K tdb, same relative humidity   WT1-braun   1.700  1.181  0.181  1.000  0.800   5.31  25.82  24  (+4.0%)
+  +3 K tdb, same relative humidity   WT2-poppe   1.782  1.238  0.184  1.054  0.800   5.44  25.79  24  (+4.2%)
+  +3 K twb only (tdb fixed)          WT1-sat     1.740  1.209  0.155  1.054  0.800   4.60  26.51  24  (-6.7%)
+  +3 K twb only (tdb fixed)          WT1-braun   1.544  1.072  0.072  1.000  0.799   2.47  26.54  21  (-5.5%)
+  +3 K twb only (tdb fixed)          WT2-poppe   1.620  1.125  0.075  1.050  0.799   2.57  26.52  21  (-5.3%)
+  decisive test: +3 K on tdb and twb with each hour's airflow FROZEN at its base value
+  +3 K both, base airflow            WT1-sat     1.913  1.329  0.270  1.059  0.800   7.59  26.52   0  (+2.6%)
+  +3 K both, base airflow            WT1-braun   1.671  1.161  0.161  1.000  0.800   4.79  26.52   0  (+2.2%)
+  +3 K both, base airflow            WT2-poppe   1.754  1.218  0.164  1.054  0.800   4.90  26.50   0  (+2.6%)
+  pue_wue braun_hour (its own code, same hours): base hot-dry day 1.634; +3 K on tdb and twb (pue_wue) 1.670; +3 K tdb, same humidity ratio 1.732; +3 K tdb, same relative humidity 1.700; +3 K twb only (tdb fixed) 1.544
+
+Load 60% of rating (water flow 60%, range 5 K); setpoint control
+  scenario                           model       L/kWh     f0    S/Q Qair/Q    G/L tdb-ta  T_out lim
+  base hot-dry day                   WT1-sat     2.080  1.445  0.389  1.056  1.052   8.39  23.00   0
+  base hot-dry day                   WT1-braun   1.760  1.223  0.223  1.000  1.063   5.06  23.00   0
+  base hot-dry day                   WT2-poppe   1.831  1.272  0.223  1.049  1.041   5.17  23.00   0
+  +3 K on tdb and twb (pue_wue)      WT1-sat     1.984  1.378  0.318  1.060  0.896   8.20  26.00   0  (-4.6%)
+  +3 K on tdb and twb (pue_wue)      WT1-braun   1.710  1.188  0.188  1.000  0.896   5.19  26.00   0  (-2.8%)
+  +3 K on tdb and twb (pue_wue)      WT2-poppe   1.792  1.245  0.190  1.054  0.889   5.29  26.00   0  (-2.2%)
+  +3 K tdb, same humidity ratio      WT1-sat     2.196  1.526  0.464  1.061  1.002  10.38  23.95   0  (+5.6%)
+  +3 K tdb, same humidity ratio      WT1-braun   1.846  1.282  0.282  1.000  1.003   6.61  23.95   0  (+4.9%)
+  +3 K tdb, same humidity ratio      WT2-poppe   1.923  1.336  0.282  1.054  0.986   6.73  23.95   0  (+5.0%)
+  +3 K tdb, same relative humidity   WT1-sat     2.079  1.444  0.384  1.061  0.943   9.21  25.05   0  (-0.1%)
+  +3 K tdb, same relative humidity   WT1-braun   1.771  1.231  0.231  1.000  0.944   5.85  25.05   0  (+0.6%)
+  +3 K tdb, same relative humidity   WT2-poppe   1.851  1.286  0.232  1.054  0.932   5.96  25.05   0  (+1.1%)
+  +3 K twb only (tdb fixed)          WT1-sat     1.790  1.243  0.189  1.054  0.894   5.19  26.00   0  (-14.0%)
+  +3 K twb only (tdb fixed)          WT1-braun   1.573  1.093  0.093  1.000  0.901   2.93  26.00   0  (-10.6%)
+  +3 K twb only (tdb fixed)          WT2-poppe   1.648  1.145  0.095  1.050  0.895   3.02  26.00   0  (-10.0%)
+  decisive test: +3 K on tdb and twb with each hour's airflow FROZEN at its base value
+  +3 K both, base airflow            WT1-sat     2.133  1.482  0.418  1.063  1.052   8.98  25.33   0  (+2.5%)
+  +3 K both, base airflow            WT1-braun   1.800  1.250  0.250  1.000  1.063   5.62  25.29   0  (+2.2%)
+  +3 K both, base airflow            WT2-poppe   1.878  1.304  0.249  1.056  1.041   5.72  25.32   0  (+2.5%)
+  pue_wue braun_hour (its own code, same hours): base hot-dry day 1.760; +3 K on tdb and twb (pue_wue) 1.710; +3 K tdb, same humidity ratio 1.845; +3 K tdb, same relative humidity 1.771; +3 K twb only (tdb fixed) 1.573
+
+Columns: L/kWh = evaporation per kWh of circulating-water duty Q; f0 = evaporation x hfg0 / Q;
+S/Q = sensible heat given up by the air / Q; Qair/Q = air enthalpy rise / Q (Braun neglects the
+enthalpy of the evaporated water, sat-exit and Poppe keep it); G/L = dry air / water (duty-weighted);
+tdb-ta = air cooling across the tower [K]; lim = hours where the setpoint was not held.

@@ -1,0 +1,138 @@
+Skeleton wet plant: intermediate trace at the design hour and an option table.
+==============================================================================
+
+1. Trace WT1-sat+CH1 (tower k = 0.8508; rating 12.5 MW, range 4.98 K, approach 4.0 K at 35.0/24.0 C, L/G 0.750)
+[it | IT-input | ok]
+  in : p_it=1e+07
+  out: q_it=1e+07
+[air_side | AS0 | ok]
+  in : q_it=1e+07  fan_fraction=0.05
+  out: p_fan=500000  q_coil=1.05e+07
+  bal: energy=0
+[chw_loop | CHW0 | ok]
+  in : q_coil=1.05e+07  t_supply=12  dt_design=6
+  out: m_chw=418.66  t_return=18.1077  p_pump=235496  q_evap=1.06884e+07
+  bal: energy=0
+[cw_pump | P0 | ok]
+  in : m=600  head=200000  eta=0.8
+  out: p=150000  q_heat=120000
+[chiller | CH1 | ok]
+  in : q_evap=1.06884e+07  t_cond_in=28  m_cw=600
+  out: p=1.57931e+06  cop=6.76778  plr=0.8907  q_cond=1.22677e+07  t_cond_out=32.8914
+  bal: energy=0
+[tower | WT1-sat | ok]
+  in : q_rej=1.23877e+07  m_w=600  t_set=28  tdb=35  twb=24  p_atm=101325
+  out: t_out=28  t_in=32.9393  s=0.992402  m_da=793.922  e_m3h=27.1121  t_air_out=27.7349  p_fan=146607  q_air=1.32691e+07
+  bal: cw_loop_temperature=0  water_side=7.45058e-09
+[basin | WC0 | ok]
+  in : e=0.00753114  drift=6e-06  coc=4
+  out: makeup=0.0100415  blowdown=0.00250438  coc_attained=4
+  bal: water=4.33681e-19  tracer=0
+[electrical | E0 | ok]
+  in : p_it=1e+07
+  out: it=1e+07  distribution=600000  crah_fan=500000  chw_pump=235496  chiller=1.57931e+06  cw_pump=150000  tower_fan=146607  aux=100000  facility=1.33114e+07
+  bal: site_energy=-1.86265e-09
+
+1. Trace WT2-poppe+CH1 (tower k = 0.8221; rating 12.5 MW, range 4.98 K, approach 4.0 K at 35.0/24.0 C, L/G 0.750)
+[it | IT-input | ok]
+  in : p_it=1e+07
+  out: q_it=1e+07
+[air_side | AS0 | ok]
+  in : q_it=1e+07  fan_fraction=0.05
+  out: p_fan=500000  q_coil=1.05e+07
+  bal: energy=0
+[chw_loop | CHW0 | ok]
+  in : q_coil=1.05e+07  t_supply=12  dt_design=6
+  out: m_chw=418.66  t_return=18.1077  p_pump=235496  q_evap=1.06884e+07
+  bal: energy=0
+[cw_pump | P0 | ok]
+  in : m=600  head=200000  eta=0.8
+  out: p=150000  q_heat=120000
+[chiller | CH1 | ok]
+  in : q_evap=1.06884e+07  t_cond_in=28  m_cw=600
+  out: p=1.57931e+06  cop=6.76778  plr=0.8907  q_cond=1.22677e+07  t_cond_out=32.8914
+  bal: energy=0
+[tower | WT2-poppe | ok]
+  in : q_rej=1.23877e+07  m_w=600  t_set=28  tdb=35  twb=24  p_atm=101325
+  out: t_out=28  t_in=32.9393  s=0.992313  m_da=793.851  e_m3h=20.8845  t_air_out=32.8083  p_fan=146568  q_air=1.30667e+07
+  bal: cw_loop_temperature=0  water_side=7.45058e-09
+[basin | WC0 | ok]
+  in : e=0.00580124  drift=6e-06  coc=4
+  out: makeup=0.00773499  blowdown=0.00192775  coc_attained=4
+  bal: water=2.1684e-19  tracer=0
+[electrical | E0 | ok]
+  in : p_it=1e+07
+  out: it=1e+07  distribution=600000  crah_fan=500000  chw_pump=235496  chiller=1.57931e+06  cw_pump=150000  tower_fan=146568  aux=100000  facility=1.33114e+07
+  bal: site_energy=-1.86265e-09
+
+2. Options x weather (10 MW IT; CW setpoint max(twb + 4, 20) C; WUE = L per kWh of IT energy)
+ design 35/24 sea level
+  WT0+CH0                ok          PUE 1.3379  Tcws 28.00  fan   nan  chiller 1.644 MW  evap/rej 1.479  WUE cons 1.843 wd 2.455 L/kWh_IT  |bal| 1.9e-09 W  
+  WT0+CH1                ok          PUE 1.3313  Tcws 28.00  fan   nan  chiller 1.579 MW  evap/rej 1.479  WUE cons 1.834 wd 2.442 L/kWh_IT  |bal| 7.5e-09 W  
+  WT0+CH2                unsupported PUE 1.3218  Tcws 28.00  fan   nan  chiller 1.485 MW  evap/rej 1.479  WUE cons 1.820 wd 2.424 L/kWh_IT  |bal| 3.7e-09 W  condenser entering 28.0 C outside record 12.8-26.7
+  WT1-sat+CH0            ok          PUE 1.3378  Tcws 28.00  fan 0.997  chiller 1.644 MW  evap/rej 2.188  WUE cons 2.727 wd 3.633 L/kWh_IT  |bal| 1.9e-09 W  
+  WT1-sat+CH1            ok          PUE 1.3311  Tcws 28.00  fan 0.992  chiller 1.579 MW  evap/rej 2.189  WUE cons 2.713 wd 3.615 L/kWh_IT  |bal| 7.5e-09 W  
+  WT1-sat+CH2            unsupported PUE 1.3214  Tcws 28.00  fan 0.986  chiller 1.485 MW  evap/rej 2.190  WUE cons 2.694 wd 3.589 L/kWh_IT  |bal| 3.7e-09 W  condenser entering 28.0 C outside record 12.8-26.7
+  WT1-braun+CH0          ok          PUE 1.3378  Tcws 28.00  fan 0.997  chiller 1.644 MW  evap/rej 1.604  WUE cons 2.000 wd 2.664 L/kWh_IT  |bal| 1.9e-09 W  
+  WT1-braun+CH1          ok          PUE 1.3311  Tcws 28.00  fan 0.993  chiller 1.579 MW  evap/rej 1.605  WUE cons 1.991 wd 2.651 L/kWh_IT  |bal| 7.5e-09 W  
+  WT1-braun+CH2          unsupported PUE 1.3215  Tcws 28.00  fan 0.986  chiller 1.485 MW  evap/rej 1.607  WUE cons 1.977 wd 2.634 L/kWh_IT  |bal| 3.7e-09 W  condenser entering 28.0 C outside record 12.8-26.7
+  WT2-poppe+CH0          ok          PUE 1.3378  Tcws 28.00  fan 0.997  chiller 1.644 MW  evap/rej 1.685  WUE cons 2.100 wd 2.798 L/kWh_IT  |bal| 1.9e-09 W  
+  WT2-poppe+CH1          ok          PUE 1.3311  Tcws 28.00  fan 0.992  chiller 1.579 MW  evap/rej 1.686  WUE cons 2.091 wd 2.785 L/kWh_IT  |bal| 7.5e-09 W  
+  WT2-poppe+CH2          unsupported PUE 1.3214  Tcws 28.00  fan 0.986  chiller 1.485 MW  evap/rej 1.687  WUE cons 2.076 wd 2.766 L/kWh_IT  |bal| 3.7e-09 W  condenser entering 28.0 C outside record 12.8-26.7
+ hot-dry 41/21 Phoenix
+  WT0+CH0                ok          PUE 1.3379  Tcws 25.00  fan   nan  chiller 1.644 MW  evap/rej 1.474  WUE cons 1.838 wd 2.448 L/kWh_IT  |bal| 1.9e-09 W  
+  WT0+CH1                ok          PUE 1.3131  Tcws 25.00  fan   nan  chiller 1.399 MW  evap/rej 1.474  WUE cons 1.802 wd 2.400 L/kWh_IT  |bal| 4.7e-10 W  
+  WT0+CH2                ok          PUE 1.3119  Tcws 25.00  fan   nan  chiller 1.387 MW  evap/rej 1.474  WUE cons 1.800 wd 2.397 L/kWh_IT  |bal| 3.7e-09 W  
+  WT1-sat+CH0            limited     PUE 1.3380  Tcws 25.59  fan 1.000  chiller 1.644 MW  evap/rej 3.015  WUE cons 3.757 wd 5.006 L/kWh_IT  |bal| 1.9e-09 W  fan at 100%: setpoint not reached
+  WT1-sat+CH1            limited     PUE 1.3166  Tcws 25.53  fan 1.000  chiller 1.431 MW  evap/rej 3.048  WUE cons 3.733 wd 4.974 L/kWh_IT  |bal| 4.7e-10 W  fan at limit; CW supply floats (loop closed by fixed point)
+  WT1-sat+CH2            limited     PUE 1.3139  Tcws 25.52  fan 1.000  chiller 1.404 MW  evap/rej 3.052  WUE cons 3.730 wd 4.970 L/kWh_IT  |bal| 1.9e-09 W  fan at limit; CW supply floats (loop closed by fixed point)
+  WT1-braun+CH0          limited     PUE 1.3380  Tcws 25.49  fan 1.000  chiller 1.644 MW  evap/rej 1.991  WUE cons 2.482 wd 3.306 L/kWh_IT  |bal| 1.9e-09 W  fan at 100%: setpoint not reached
+  WT1-braun+CH1          limited     PUE 1.3160  Tcws 25.43  fan 1.000  chiller 1.425 MW  evap/rej 2.007  WUE cons 2.457 wd 3.274 L/kWh_IT  |bal| 1.9e-09 W  fan at limit; CW supply floats (loop closed by fixed point)
+  WT1-braun+CH2          limited     PUE 1.3136  Tcws 25.42  fan 1.000  chiller 1.400 MW  evap/rej 2.009  WUE cons 2.455 wd 3.270 L/kWh_IT  |bal| 1.9e-09 W  fan at limit; CW supply floats (loop closed by fixed point)
+  WT2-poppe+CH0          limited     PUE 1.3380  Tcws 25.42  fan 1.000  chiller 1.644 MW  evap/rej 2.082  WUE cons 2.595 wd 3.457 L/kWh_IT  |bal| 1.9e-09 W  fan at 100%: setpoint not reached
+  WT2-poppe+CH1          limited     PUE 1.3155  Tcws 25.35  fan 1.000  chiller 1.420 MW  evap/rej 2.099  WUE cons 2.569 wd 3.422 L/kWh_IT  |bal| 1.9e-09 W  fan at limit; CW supply floats (loop closed by fixed point)
+  WT2-poppe+CH2          limited     PUE 1.3133  Tcws 25.34  fan 1.000  chiller 1.398 MW  evap/rej 2.101  WUE cons 2.566 wd 3.419 L/kWh_IT  |bal| 5.6e-09 W  fan at limit; CW supply floats (loop closed by fixed point)
+ hot-humid 33/28 Houston
+  WT0+CH0                ok          PUE 1.3379  Tcws 32.00  fan   nan  chiller 1.644 MW  evap/rej 1.484  WUE cons 1.851 wd 2.465 L/kWh_IT  |bal| 1.9e-09 W  
+  WT0+CH1                ok          PUE 1.3555  Tcws 32.00  fan   nan  chiller 1.820 MW  evap/rej 1.484  WUE cons 1.877 wd 2.499 L/kWh_IT  |bal| 3.7e-09 W  
+  WT0+CH2                unsupported PUE 1.3375  Tcws 32.00  fan   nan  chiller 1.640 MW  evap/rej 1.484  WUE cons 1.850 wd 2.464 L/kWh_IT  |bal| 3.7e-09 W  condenser entering 32.0 C outside record 12.8-26.7
+  WT1-sat+CH0            ok          PUE 1.3298  Tcws 32.00  fan 0.768  chiller 1.644 MW  evap/rej 1.556  WUE cons 1.940 wd 2.584 L/kWh_IT  |bal| 1.9e-09 W  
+  WT1-sat+CH1            ok          PUE 1.3476  Tcws 32.00  fan 0.777  chiller 1.820 MW  evap/rej 1.555  WUE cons 1.966 wd 2.619 L/kWh_IT  |bal| 3.7e-09 W  
+  WT1-sat+CH2            unsupported PUE 1.3293  Tcws 32.00  fan 0.768  chiller 1.640 MW  evap/rej 1.556  WUE cons 1.939 wd 2.583 L/kWh_IT  |bal| 3.7e-09 W  condenser entering 32.0 C outside record 12.8-26.7
+  WT1-braun+CH0          ok          PUE 1.3301  Tcws 32.00  fan 0.778  chiller 1.644 MW  evap/rej 1.335  WUE cons 1.665 wd 2.217 L/kWh_IT  |bal| 1.9e-09 W  
+  WT1-braun+CH1          ok          PUE 1.3479  Tcws 32.00  fan 0.787  chiller 1.820 MW  evap/rej 1.334  WUE cons 1.687 wd 2.247 L/kWh_IT  |bal| 3.7e-09 W  
+  WT1-braun+CH2          unsupported PUE 1.3296  Tcws 32.00  fan 0.778  chiller 1.640 MW  evap/rej 1.335  WUE cons 1.665 wd 2.216 L/kWh_IT  |bal| 3.7e-09 W  condenser entering 32.0 C outside record 12.8-26.7
+  WT2-poppe+CH0          ok          PUE 1.3305  Tcws 32.00  fan 0.793  chiller 1.644 MW  evap/rej 1.414  WUE cons 1.763 wd 2.347 L/kWh_IT  |bal| 1.9e-09 W  
+  WT2-poppe+CH1          ok          PUE 1.3483  Tcws 32.00  fan 0.802  chiller 1.820 MW  evap/rej 1.413  WUE cons 1.786 wd 2.379 L/kWh_IT  |bal| 3.7e-09 W  
+  WT2-poppe+CH2          unsupported PUE 1.3300  Tcws 32.00  fan 0.792  chiller 1.640 MW  evap/rej 1.414  WUE cons 1.762 wd 2.347 L/kWh_IT  |bal| 3.7e-09 W  condenser entering 32.0 C outside record 12.8-26.7
+ cold 0/-2 Golden
+  WT0+CH0                ok          PUE 1.3379  Tcws 20.00  fan   nan  chiller 1.644 MW  evap/rej 1.467  WUE cons 1.829 wd 2.436 L/kWh_IT  |bal| 1.9e-09 W  
+  WT0+CH1                ok          PUE 1.2827  Tcws 20.00  fan   nan  chiller 1.098 MW  evap/rej 1.467  WUE cons 1.749 wd 2.329 L/kWh_IT  |bal| 3.7e-09 W  
+  WT0+CH2                ok          PUE 1.3004  Tcws 20.00  fan   nan  chiller 1.274 MW  evap/rej 1.467  WUE cons 1.775 wd 2.364 L/kWh_IT  |bal| 1.9e-09 W  
+  WT1-sat+CH0            ok          PUE 1.3235  Tcws 20.00  fan 0.314  chiller 1.644 MW  evap/rej 0.929  WUE cons 1.158 wd 1.542 L/kWh_IT  |bal| 1.9e-09 W  
+  WT1-sat+CH1            ok          PUE 1.2688  Tcws 20.00  fan 0.300  chiller 1.098 MW  evap/rej 0.929  WUE cons 1.108 wd 1.474 L/kWh_IT  |bal| 3.7e-09 W  
+  WT1-sat+CH2            ok          PUE 1.2863  Tcws 20.00  fan 0.305  chiller 1.274 MW  evap/rej 0.929  WUE cons 1.124 wd 1.496 L/kWh_IT  |bal| 1.9e-09 W  
+  WT1-braun+CH0          ok          PUE 1.3235  Tcws 20.00  fan 0.331  chiller 1.644 MW  evap/rej 0.901  WUE cons 1.125 wd 1.497 L/kWh_IT  |bal| 1.9e-09 W  
+  WT1-braun+CH1          ok          PUE 1.2688  Tcws 20.00  fan 0.316  chiller 1.098 MW  evap/rej 0.902  WUE cons 1.076 wd 1.431 L/kWh_IT  |bal| 3.7e-09 W  
+  WT1-braun+CH2          ok          PUE 1.2864  Tcws 20.00  fan 0.320  chiller 1.274 MW  evap/rej 0.902  WUE cons 1.091 wd 1.452 L/kWh_IT  |bal| 4.7e-10 W  
+  WT2-poppe+CH0          ok          PUE 1.3235  Tcws 20.00  fan 0.329  chiller 1.644 MW  evap/rej 1.038  WUE cons 1.294 wd 1.723 L/kWh_IT  |bal| 1.9e-09 W  
+  WT2-poppe+CH1          ok          PUE 1.2688  Tcws 20.00  fan 0.314  chiller 1.098 MW  evap/rej 1.037  WUE cons 1.237 wd 1.646 L/kWh_IT  |bal| 3.7e-09 W  
+  WT2-poppe+CH2          ok          PUE 1.2864  Tcws 20.00  fan 0.319  chiller 1.274 MW  evap/rej 1.037  WUE cons 1.255 wd 1.671 L/kWh_IT  |bal| 4.7e-10 W  
+
+3. v6 reference plant vs skeleton at the same fixed CW setpoint (29 C), 10 MW
+ design 35/24 sea level
+  v6 reference           PUE 1.3251  Tcws 29.00  fan 0.395  WUE cons 1.933  flags 0
+  skeleton WT1-sat+CH1   ok          PUE 1.3296  Tcws 29.00  fan 0.778  chiller 1.639 MW  evap/rej 1.962  WUE cons 2.444 wd 3.256 L/kWh_IT  |bal| 3.7e-09 W  
+  skeleton WT2-poppe+CH1 ok          PUE 1.3298  Tcws 29.00  fan 0.786  chiller 1.639 MW  evap/rej 1.609  WUE cons 2.005 wd 2.671 L/kWh_IT  |bal| 3.7e-09 W  
+ hot-dry 41/21 Phoenix
+  v6 reference           unsupported: input/command outside synthetic domain
+  skeleton WT1-sat+CH1   ok          PUE 1.3245  Tcws 29.00  fan 0.508  chiller 1.639 MW  evap/rej 2.099  WUE cons 2.615 wd 3.484 L/kWh_IT  |bal| 3.7e-09 W  
+  skeleton WT2-poppe+CH1 ok          PUE 1.3245  Tcws 29.00  fan 0.509  chiller 1.639 MW  evap/rej 1.739  WUE cons 2.167 wd 2.886 L/kWh_IT  |bal| 3.7e-09 W  
+ hot-humid 33/28 Houston
+  v6 reference           PUE 1.3330  Tcws 29.00  fan 0.838  WUE cons 1.944  flags 0
+  skeleton WT1-sat+CH1   limited     PUE 1.3502  Tcws 31.11  fan 1.000  chiller 1.766 MW  evap/rej 1.660  WUE cons 2.089 wd 2.783 L/kWh_IT  |bal| 1.2e-06 W  fan at limit; CW supply floats (loop closed by fixed point)
+  skeleton WT2-poppe+CH1 limited     PUE 1.3507  Tcws 31.20  fan 1.000  chiller 1.772 MW  evap/rej 1.444  WUE cons 1.818 wd 2.422 L/kWh_IT  |bal| 7.5e-07 W  fan at limit; CW supply floats (loop closed by fixed point)
+ cold 0/-2 Golden
+  v6 reference           unsupported: input/command outside synthetic domain
+  skeleton WT1-sat+CH1   limited     PUE 1.3030  Tcws 25.74  fan 0.200  chiller 1.443 MW  evap/rej 0.995  WUE cons 1.221 wd 1.625 L/kWh_IT  |bal| 3.9e-08 W  fan at limit; CW supply floats (loop closed by fixed point)
+  skeleton WT2-poppe+CH1 limited     PUE 1.3061  Tcws 26.26  fan 0.200  chiller 1.475 MW  evap/rej 1.127  WUE cons 1.386 wd 1.845 L/kWh_IT  |bal| 4.3e-08 W  fan at limit; CW supply floats (loop closed by fixed point)

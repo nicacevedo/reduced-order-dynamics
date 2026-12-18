@@ -11,6 +11,7 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from dc_plant import CA, CW, RHO, Params, Inputs, Commands, plant_point, check_point, Infeasible, NumericalFailure
 from rom_dynamics import solute_step
+from rod.components.basin import blowdown_command  # noqa: F401  (moved; name kept)
 
 
 @dataclass(frozen=True)
@@ -93,24 +94,6 @@ def initial_state(inp,cmd,P,*,concentration,units):
                  (q["t_chw_supply"],q["t_chw_return"]) if P.v_chw_supply else None,
                  (q["t_cw_supply"],q["t_cwr"]) if P.v_cw_supply else None,
                  q["tra"] if P.c_solid else None)
-
-
-def blowdown_command(*, concentration, target, makeup_concentration, evaporation,
-                     drift, volume, response_s, maximum):
-    """Illustrative sampled conductivity feedback [m3/s], with clipping.
-
-    Uses a *known/forecast* evaporation estimate, not future measured evaporation.
-    Feedforward from steady-state balance at target plus proportional feedback.
-    This policy cannot guarantee chemistry constraints under forecast error/caps.
-    """
-    vals=(concentration,target,makeup_concentration,evaporation,drift,volume,response_s,maximum)
-    if not all(math.isfinite(v) for v in vals) or not (
-        concentration>=0 and target>makeup_concentration>=0 and evaporation>=0 and drift>=0
-        and volume>0 and response_s>0 and maximum>=0):
-        raise ValueError("invalid blowdown policy inputs")
-    # V(c-target)/response has units kg/s; divide by target-makeup for m3/s.
-    demand=(makeup_concentration*evaporation+volume*(concentration-target)/response_s)/(target-makeup_concentration)-drift
-    return min(max(demand,0.),maximum)
 
 
 _POWER_KEYS=("pg","pit","pfa","pchw","pcw","pch","ptf","pd","q_solid","qcoil",

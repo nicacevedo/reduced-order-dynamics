@@ -15,6 +15,7 @@ import argparse
 import csv
 import datetime as dt
 import hashlib
+import json
 import shutil
 from pathlib import Path
 
@@ -75,6 +76,29 @@ HOME_IMPORTS = {
         ("Downloads/DC Modeling/NREL_2018_Thermosyphon_hybrid_cooling_demo_72196.pdf",
          "NREL_TP-2C00-72196_thermosyphon.pdf"),
     ],
+    # Research bank v11 (local): GSA Denver Federal Center Bldg 95 (2017) cooling tower,
+    # NREL advanced-oxidation report Tables 9 and 11: monthly chiller kWh and makeup
+    # (existing meters) and annual makeup/tower chemistry. Commercial plant, not a data center.
+    "gsa_dfc95_tower": [
+        ("Downloads/data_center_research_v11/gsa_monthly_measured.csv", "gsa_monthly_measured.csv"),
+        ("Downloads/data_center_research_v11/gsa_annual_chemistry.csv", "gsa_annual_chemistry.csv"),
+    ],
+    # Research bank v10: 8 chiller EIR records transcribed from Modelica Buildings v11.0.0
+    # ElectricEIR.mo (line locators per row), for cross-checking native EnergyPlus records.
+    "modelica_chiller_eir_records": [
+        ("Downloads/data_center_research_v11/V10_baseline/chiller_coefficients_v10.csv",
+         "chiller_coefficients_v10.csv"),
+    ],
+    # Research bank v10: Wilo pump curves digitized in Modelica Buildings v14.0.0 (rated speed).
+    "modelica_pump_curves": [
+        ("Downloads/data_center_research_v11/V10_baseline/pump_curves_v10.csv", "pump_curves_v10.csv"),
+    ],
+    # Research bank v12: Macknick et al. 2012 (ERL 7:045802) Tables 1-3, generation water
+    # consumption/withdrawal factors by fuel and cooling (median/min/max of literature).
+    "grid_water_factors_macknick2012": [
+        ("Downloads/data_center_research_v12/scope2_consumption_factors.csv", "consumption_factors.csv"),
+        ("Downloads/data_center_research_v12/scope2_withdrawal_factors.csv", "withdrawal_factors.csv"),
+    ],
     # Data descriptor for frontier_2023 (Sci Data 2024)
     "frontier_paper": [
         ("Downloads/DC Modeling/SciData_2024_Frontier_thermal_dataset_s41597-024-03913-w.pdf",
@@ -119,9 +143,42 @@ def import_meta(src_root: Path) -> list[list[str]]:
              str(dest.stat().st_size), sha256(dest), now()]]
 
 
+RATINGS_SRC = "independent_reference_audit/cooling_validation/results.json"
+
+
+def import_ratings(src_root: Path) -> list[list[str]]:
+    """Manufacturer full-load ratings transcribed in pue_wue's cooling_validation audit.
+
+    Chillers: Airedale DeltaChill FreeCool manual 7267818 v1.17 p67 (3 air-cooled models,
+    20% EG, compressor+fans) and MCAC-CTSM-2012-11 p9 (2 water-cooled models). Dry coolers:
+    Airedale DR40/DR95/DR12 manual 9308503 v1.10 pp20-21 (5 K water range). The audit
+    marks the chiller tables provisional (PDF text extraction; mirror copy). Only the
+    transcribed columns are kept; pue_wue's model predictions are dropped.
+    """
+    d = json.loads((src_root / RATINGS_SRC).read_text())
+    out = EXT / "manufacturer_ratings_cv"
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for fname, header, recs in (
+            ("chiller_ratings.csv", ["kind", "model", "CHWS_C", "sink_C", "capacity_kW", "input_kW"],
+             [[r["kind"], r["m"], r["x"], r["y"], r["Q"], r["P"]] for r in d["manufacturer_rows"]]),
+            ("dry_cooler_ratings.csv", ["model", "t_water_in_C", "t_water_out_C", "t_air_C", "capacity_kW"],
+             [[r["m"], r["tin"], r["tout"], r["ta"], r["Q"]] for r in d["dry_rows"]])):
+        dest = out / fname
+        with dest.open("w", newline="") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(header)
+            w.writerows(recs)
+        rows.append(["manufacturer_ratings_cv", fname, f"extracted:pue_wue/{RATINGS_SRC}",
+                     str(dest.stat().st_size), sha256(dest), now()])
+    return rows
+
+
 def import_one(name: str, src_root: Path) -> list[list[str]]:
     if name == "meta_facility_panel":
         return import_meta(src_root)
+    if name == "manufacturer_ratings_cv":
+        return import_ratings(src_root)
     if name in HOME_IMPORTS:
         src_root, table, tag = Path.home(), HOME_IMPORTS[name], "local:~/"
     else:
@@ -148,7 +205,7 @@ def main():
     ap.add_argument("names", nargs="*")
     a = ap.parse_args()
     src_root = Path(a.pue_wue)
-    names = a.names or list(IMPORTS) + ["meta_facility_panel"] + list(HOME_IMPORTS)
+    names = a.names or list(IMPORTS) + ["meta_facility_panel", "manufacturer_ratings_cv"] + list(HOME_IMPORTS)
     manifest = EXT / "MANIFEST.csv"
     EXT.mkdir(parents=True, exist_ok=True)
     old = {}

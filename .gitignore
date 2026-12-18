@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 .pytest_cache/
 data/external/
+data/derived/
+# per-point table repeats the measured Almería values: regenerate with experiments.tower_benchmark
+docs/results/tower_benchmark_points.csv

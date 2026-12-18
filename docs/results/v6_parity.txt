@@ -1,0 +1,1 @@
+v6 parity against d9e6910: 3456 points, 434 solved, 3022 infeasible with identical exceptions, 28210 values compared, 0 differences

@@ -1,0 +1,121 @@
+Common wet-tower benchmark: CIEMAT-PSA pilot (Zenodo 10806201, CC BY 4.0)
+==============================================================================
+points 165: Exp1=33  Exp2=115  Exp3=17  (Serrano 2024: Exp1 Poppe calibration, Exp2 ANN training, Exp3 validation)
+same inputs for every option: pressure 95461 Pa (500 m, assumed), airflow from the
+published fan correlation read in Hz (percent reading as sensitivity), drift 1e-5 of flow,
+water loss = makeup meter (evaporation + drift), one property basis, one conductance law
+KaA = ka_ref (m_da/5)^a (m_w/5)^b for WT1-sat, WT1-braun and WT2-poppe.
+measured effective latent fraction f_L: median 0.906, p10-p90 0.842-1.052
+
+A. Conditional water loss at measured duty and airflow [L/h] (moisture closure only)
+  WT0-f1     all   n=165  bias=8.468  mae=18.909  rmse=26.987  mape=11.685  within_u=0.406
+             Exp3  n=17  bias=18.526  mae=19.452  rmse=22.235  mape=11.063  within_u=0.294
+  WT0-fit    all   n=165  bias=12.544  mae=20.926  rmse=28.502  mape=13.234  within_u=0.358 (f_L=1.024 from Exp1)
+             Exp3  n=17  bias=23.293  mae=23.442  rmse=26.626  mape=13.212  within_u=0.235
+  WT1-sat    all   n=165  bias=-6.066  mae=7.549  rmse=12.502  mape=4.675  within_u=0.958
+             Exp3  n=17  bias=-8.020  mae=8.212  rmse=8.847  mape=4.757  within_u=1.000
+  WT1-braun  all   n=165  bias=-15.981  mae=16.285  rmse=23.084  mape=9.289  within_u=0.564
+             Exp3  n=17  bias=-15.730  mae=15.730  rmse=16.524  mape=8.651  within_u=0.529
+  WT2-poppe  all   n=164  bias=-7.502  mae=8.474  rmse=16.898  mape=4.671  within_u=0.927
+             Exp3  n=17  bias=-6.626  mae=6.626  rmse=7.361  mape=3.702  within_u=1.000
+  sensitivity (median change of predicted loss; MAPE all points):
+    airflow read in percent  WT1-sat  +9.7% (MAPE 10.99)  WT1-braun  +0.2% (MAPE 9.12)  WT2-poppe  +0.6% (MAPE 4.35)
+    airflow x0.8             WT1-sat  -1.0% (MAPE 5.59)  WT1-braun  -0.2% (MAPE 10.19)  WT2-poppe  -0.6% (MAPE 6.08)
+    airflow x1.2             WT1-sat  +1.3% (MAPE 4.88)  WT1-braun  +0.1% (MAPE 9.22)  WT2-poppe  +0.2% (MAPE 4.49)
+    pressure 101325 Pa       WT1-sat  -1.1% (MAPE 5.35)  WT1-braun  -0.8% (MAPE 9.91)  WT2-poppe  -0.9% (MAPE 5.19)
+  bias by ambient RH (mean % error):  RH bins 0-.2 / .2-.3 / .3-.45 / .45-1
+    WT1-sat     -2.0 /  -3.2 /  -3.4 /  -5.0
+    WT1-braun   -9.5 /  -9.3 /  -8.0 /  -7.9
+    WT2-poppe   -4.5 /  -4.3 /  -2.7 /  -2.1
+  Poppe exit air supersaturated (mist) at 76 of 165 points; invalid (driving potential <= 0) 1
+
+B/C. Forward: measured inlet T, water flow and fan -> outlet T, duty, water loss
+     conductance law fitted on outlet temperature only (residual / u_T), same bounds and start
+  WT1-sat
+    Serrano split: fit Exp1  ka_ref=7.044±0.235 a=0.698±0.033 b=0.309±0.045 corr(a,b)=+0.00 train rms/u=1.75
+      held-out Exp2 outlet T [K] n=115  bias=-0.248  mae=0.471  rmse=0.691  mape=1.525  within_u=0.278
+                   water [L/h]  n=115  bias=-0.599  mae=10.522  rmse=15.282  mape=8.102  within_u=0.730  duty MAPE 7.50%
+      held-out Exp3 outlet T [K] n=17  bias=0.106  mae=0.244  rmse=0.318  mape=0.789  within_u=0.588
+                   water [L/h]  n=17  bias=-9.005  mae=9.138  rmse=10.666  mape=6.063  within_u=0.765  duty MAPE 3.28%
+    LOCO: fit without Exp1   ka_ref=7.670±0.438 a=0.786±0.046 b=0.449±0.040 corr(a,b)=-0.40 train rms/u=3.00
+      held-out Exp1 outlet T [K] n=33  bias=0.088  mae=0.341  rmse=0.426  mape=1.106  within_u=0.394
+                   water [L/h]  n=33  bias=-8.752  mae=13.324  rmse=19.096  mape=6.532  within_u=0.697  duty MAPE 4.29%
+    LOCO: fit without Exp2   ka_ref=6.831±0.196 a=0.661±0.027 b=0.284±0.037 corr(a,b)=+0.02 train rms/u=1.69
+      held-out Exp2 outlet T [K] n=115  bias=-0.313  mae=0.488  rmse=0.755  mape=1.584  within_u=0.278
+                   water [L/h]  n=115  bias=0.354  mae=10.394  rmse=15.193  mape=8.125  within_u=0.765  duty MAPE 7.75%
+    LOCO: fit without Exp3   ka_ref=7.697±0.273 a=0.797±0.029 b=0.429±0.034 corr(a,b)=-0.31 train rms/u=2.87
+      held-out Exp3 outlet T [K] n=17  bias=0.253  mae=0.428  rmse=0.514  mape=1.402  within_u=0.235
+                   water [L/h]  n=17  bias=-11.109  mae=11.930  rmse=13.996  mape=7.981  within_u=0.588  duty MAPE 5.57%
+    LOCO pooled outlet T [K] n=165  bias=-0.174  mae=0.453  rmse=0.679  mape=1.470  within_u=0.297
+    LOCO pooled water [L/h]  n=165  bias=-2.648  mae=11.138  rmse=15.937  mape=7.792  within_u=0.733
+    LOCO pooled duty MAPE 6.83%
+  WT1-braun
+    Serrano split: fit Exp1  ka_ref=5.874±0.225 a=0.627±0.037 b=0.432±0.050 corr(a,b)=+0.03 train rms/u=2.24
+      held-out Exp2 outlet T [K] n=115  bias=-0.228  mae=0.483  rmse=0.640  mape=1.554  within_u=0.252
+                   water [L/h]  n=115  bias=-7.287  mae=11.544  rmse=19.674  mape=8.301  within_u=0.704  duty MAPE 8.14%
+      held-out Exp3 outlet T [K] n=17  bias=0.160  mae=0.306  rmse=0.378  mape=1.002  within_u=0.412
+                   water [L/h]  n=17  bias=-17.500  mae=17.500  rmse=18.092  mape=10.525  within_u=0.176  duty MAPE 3.97%
+    LOCO: fit without Exp1   ka_ref=6.236±0.329 a=0.708±0.042 b=0.466±0.038 corr(a,b)=-0.39 train rms/u=3.10
+      held-out Exp1 outlet T [K] n=33  bias=0.043  mae=0.363  rmse=0.456  mape=1.180  within_u=0.364
+                   water [L/h]  n=33  bias=-26.500  mae=26.924  rmse=35.125  mape=11.908  within_u=0.212  duty MAPE 4.49%
+    LOCO: fit without Exp2   ka_ref=5.696±0.183 a=0.586±0.030 b=0.403±0.040 corr(a,b)=+0.05 train rms/u=2.11
+      held-out Exp2 outlet T [K] n=115  bias=-0.315  mae=0.511  rmse=0.709  mape=1.647  within_u=0.235
+                   water [L/h]  n=115  bias=-5.965  mae=10.988  rmse=19.232  mape=7.974  within_u=0.713  duty MAPE 8.54%
+    LOCO: fit without Exp3   ka_ref=6.155±0.201 a=0.703±0.027 b=0.466±0.032 corr(a,b)=-0.28 train rms/u=3.00
+      held-out Exp3 outlet T [K] n=17  bias=0.305  mae=0.429  rmse=0.523  mape=1.415  within_u=0.235
+                   water [L/h]  n=17  bias=-20.092  mae=20.092  rmse=20.806  mape=12.237  within_u=0.176  duty MAPE 5.56%
+    LOCO pooled outlet T [K] n=165  bias=-0.180  mae=0.473  rmse=0.648  mape=1.530  within_u=0.261
+    LOCO pooled water [L/h]  n=165  bias=-11.527  mae=15.113  rmse=23.434  mape=9.200  within_u=0.558
+    LOCO pooled duty MAPE 7.42%
+  WT2-poppe
+    Serrano split: fit Exp1  ka_ref=6.719±0.236 a=0.636±0.035 b=0.337±0.047 corr(a,b)=+0.01 train rms/u=1.86
+      held-out Exp2 outlet T [K] n=115  bias=-0.248  mae=0.489  rmse=0.708  mape=1.581  within_u=0.278
+                   water [L/h]  n=115  bias=-0.075  mae=9.621  rmse=17.223  mape=7.415  within_u=0.826  duty MAPE 7.86%
+      held-out Exp3 outlet T [K] n=17  bias=0.148  mae=0.249  rmse=0.328  mape=0.812  within_u=0.471
+                   water [L/h]  n=17  bias=-8.720  mae=8.987  rmse=9.891  mape=5.733  within_u=0.824  duty MAPE 3.30%
+    LOCO: fit without Exp1   ka_ref=7.345±0.432 a=0.723±0.048 b=0.480±0.042 corr(a,b)=-0.40 train rms/u=3.11
+      held-out Exp1 outlet T [K] n=33  bias=0.079  mae=0.354  rmse=0.441  mape=1.150  within_u=0.303
+                   water [L/h]  n=33  bias=-15.475  mae=17.966  rmse=27.240  mape=7.909  within_u=0.576  duty MAPE 4.45%
+    LOCO: fit without Exp2   ka_ref=6.544±0.196 a=0.595±0.029 b=0.320±0.038 corr(a,b)=+0.02 train rms/u=1.78
+      held-out Exp2 outlet T [K] n=115  bias=-0.325  mae=0.509  rmse=0.774  mape=1.650  within_u=0.252
+                   water [L/h]  n=115  bias=1.226  mae=9.705  rmse=17.331  mape=7.599  within_u=0.800  duty MAPE 8.17%
+    LOCO: fit without Exp3   ka_ref=7.329±0.267 a=0.733±0.030 b=0.456±0.036 corr(a,b)=-0.31 train rms/u=2.99
+      held-out Exp3 outlet T [K] n=17  bias=0.291  mae=0.424  rmse=0.522  mape=1.397  within_u=0.235
+                   water [L/h]  n=17  bias=-10.878  mae=11.817  rmse=13.248  mape=7.679  within_u=0.529  duty MAPE 5.49%
+    LOCO pooled outlet T [K] n=165  bias=-0.180  mae=0.470  rmse=0.696  mape=1.524  within_u=0.261
+    LOCO pooled water [L/h]  n=165  bias=-3.361  mae=11.575  rmse=19.387  mape=7.669  within_u=0.727
+    LOCO pooled duty MAPE 7.15%
+  baselines (fit on the same training points; no transfer physics):
+    Serrano split: fit Exp1  const approach 13.74 K: n=132  bias=-3.720  mae=4.574  rmse=5.739  mape=14.664  within_u=0.030
+                             const effectiveness 0.422: n=132  bias=-3.683  mae=3.982  rmse=4.445  mape=12.600  within_u=0.000
+    LOCO: fit without Exp1   const approach 17.46 K: n=33  bias=3.720  mae=6.349  rmse=7.458  mape=22.724  within_u=0.030
+                             const effectiveness 0.270: n=33  bias=3.006  mae=3.515  rmse=4.873  mape=12.624  within_u=0.000
+    LOCO: fit without Exp2   const approach 15.06 K: n=115  bias=-2.367  mae=3.815  rmse=4.830  mape=12.247  within_u=0.026
+                             const effectiveness 0.387: n=115  bias=-2.987  mae=3.328  rmse=3.791  mape=10.503  within_u=0.000
+    LOCO: fit without Exp3   const approach 16.61 K: n=17  bias=-1.031  mae=4.690  rmse=5.421  mape=15.683  within_u=0.000
+                             const effectiveness 0.298: n=17  bias=0.288  mae=1.843  rmse=2.569  mape=6.297  within_u=0.000
+
+D. Control: measured duty and measured outlet T as the target -> fan command, water
+   (fan command from the inverse airflow correlation, Hz reading; same theta as LOCO fits)
+  WT1-sat    solved 163/165 within fan range; fan % n=163  bias=-0.745  mae=1.779  rmse=2.191  mape=6.150
+             water [L/h] n=164  bias=-6.243  mae=7.282  rmse=10.011  mape=4.750  within_u=0.958
+  WT1-braun  solved 163/165 within fan range; fan % n=163  bias=-0.939  mae=2.060  rmse=2.676  mape=6.944
+             water [L/h] n=164  bias=-15.281  mae=15.583  rmse=20.019  mape=9.142  within_u=0.564
+  WT2-poppe  solved 163/165 within fan range; fan % n=163  bias=-0.801  mae=1.951  rmse=2.468  mape=6.568
+             water [L/h] n=165  bias=-7.604  mae=8.570  rmse=16.803  mape=4.743  within_u=0.933
+
+E. pue_wue Braun replay (independent_reference_audit/cooling_validation CV06), reproduced
+   load-driven mode: measured duty -> outlet T (inlet = outlet + range); NTU = c (m_w/m_a)^0.4
+  pue_wue setting: percent airflow, 101325 Pa: per-point implied c median 0.470 (p10-p90 0.351-0.699); unbracketed 1
+    canonical c=1.308            Exp1 RMSE  6.55 K, water WAPE  9.95% | Exp2 RMSE  8.53 K, water WAPE  7.05% | Exp3 RMSE  7.52 K, water WAPE  5.97%
+    median c of other campaigns  Exp1 RMSE  5.76 K, water WAPE 15.97% | Exp2 RMSE  3.26 K, water WAPE  8.64% | Exp3 RMSE  2.53 K, water WAPE  9.81%
+  airflow read in Hz, 101325 Pa: per-point implied c median 1.209 (p10-p90 0.912-1.569); unbracketed 1
+    canonical c=1.308            Exp1 RMSE  0.87 K, water WAPE 12.39% | Exp2 RMSE  1.48 K, water WAPE  9.34% | Exp3 RMSE  0.73 K, water WAPE  9.30%
+    median c of other campaigns  Exp1 RMSE  1.01 K, water WAPE 12.92% | Exp2 RMSE  1.46 K, water WAPE  9.36% | Exp3 RMSE  1.09 K, water WAPE  9.44%
+  airflow in Hz, site pressure: per-point implied c median 1.068 (p10-p90 0.803-1.345); unbracketed 0
+    canonical c=1.308            Exp1 RMSE  1.24 K, water WAPE 11.49% | Exp2 RMSE  1.94 K, water WAPE  8.45% | Exp3 RMSE  0.91 K, water WAPE  8.39%
+    median c of other campaigns  Exp1 RMSE  1.03 K, water WAPE 12.59% | Exp2 RMSE  1.52 K, water WAPE  8.72% | Exp3 RMSE  1.10 K, water WAPE  8.71%
+   pue_wue reported (canonical vs fitted): RMSE Exp1 6.55/5.89, Exp2 8.53/3.31, Exp3 7.52/2.75 K;
+   water WAPE 9.92/16.02, 7.03/8.61, 5.95/9.83 %.
+
+per-point table: docs/results/tower_benchmark_points.csv
