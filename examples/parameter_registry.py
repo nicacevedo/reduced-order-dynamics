@@ -11,7 +11,7 @@ def add(unit, names):
         if n in UNITS: raise ValueError(n)
         UNITS[n]=unit
 add("W","p_it_ref p_fan_ref p_fan_max p_max_chw q_unit p_max_cw p_tower_fan_ref a0 p_aux p_service_max")
-add("kg/s","m_it_ref m_a_ref m_a_min m_a_max m_w_ref m_coil_min m_coil_max m_evap_min_unit m_evap_max_unit m_cw_unit_min m_cw_unit_max m_cw_ref m_da_ref")
+add("kg/s","m_it_ref m_a_ref m_a_min m_a_max m_w_ref m_coil_min m_coil_max m_evap_min_unit m_evap_max_unit m_cw_unit_min m_cw_unit_max m_cw_ref m_da_ref tower_m_min tower_m_max")
 add("degC","t_in_ref t_in_min t_in_max t_cond_out_min t_cond_out_max t_cond_in_min")
 add("K","dew_margin lift_ref approach_evap approach_cond lift_min lift_max")
 add("1/K","leak_slope flow_slope")

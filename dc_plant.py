@@ -171,6 +171,8 @@ class Params:
     ka_speed_exp: float = 0.8
     ka_flow_exp: float = 0.2
     m_cw_ref: float = 600.0
+    tower_m_min: float = 150.0   # supported tower water flow [kg/s]
+    tower_m_max: float = 600.0
     m_da_ref: float = 800.0
     p_tower_fan_ref: float = 1.5e5
     s_min: float = 0.2
@@ -213,6 +215,7 @@ class Params:
                 0<=self.heat_frac_chw<=1 and 0<=self.heat_frac_cw<=1 and
                 0<self.m_coil_min<=self.m_coil_max and self.min_on_s>=0 and self.min_off_s>=0 and
                 0<self.plr_min<=1 and self.q_unit>0 and self.ka_ref>0 and self.m_da_ref>0 and
+                0<self.tower_m_min<=self.tower_m_max and
                 self.n_units>=1 and int(self.n_units)==self.n_units):
             raise ValueError("invalid component range")
 
@@ -432,7 +435,7 @@ def _tower_eval(s, m_t, t_win, t_wout, t_loss, f_liq, inp, w_in, h_in, P):
     """
     q_w = m_t * CW * (t_win - t_wout)
     m_da = P.m_da_ref * s
-    if q_w<=0 or m_da<=0 or not (150<=m_t<=600 and P.s_min<=s<=1 and inp.twb<t_wout<t_win<50):
+    if q_w<=0 or m_da<=0 or not (P.tower_m_min<=m_t<=P.tower_m_max and P.s_min<=s<=1 and inp.twb<t_wout<t_win<50):
         return None,None
     p = inp.p_atm
     hl_m, hl_loss = h_liq(inp.t_makeup), h_liq(t_loss)
@@ -537,6 +540,25 @@ def tower_control(t_win, m_cw, t_set, blowdown, inp, P):
         if mix>t_set+1e-7:
             raise Infeasible("tower: no supported bypass root")
     return pack("min_fan_overcool",P.s_min,mt,tw,mix)
+
+
+def tower_fixed_fan(t_win, m_t, s, f_liq, inp, P):
+    """Prescribed airflow ratio s and tower water flow m_t: solve the actual outlet.
+
+    Same thermal/moisture equations as tower_control (saturated exit air,
+    Merkel-type conductance); used to replay measured actuator positions.
+    f_liq is the non-evaporative liquid loss (blowdown + drift) [m3/s];
+    the liquid-loss temperature is the outlet (basin) temperature.
+    """
+    if not inp.twb<t_win<50:
+        raise Infeasible("tower inlet outside positive sensible/evaporative duty branch")
+    w_in,h_in=inlet_air(inp.tdb,inp.twb,inp.p_atm)
+    def gap(t): return _tower_eval(s,m_t,t_win,t,t,f_liq,inp,w_in,h_in,P)[0]
+    t=_finite_search(gap,inp.twb+1e-5,t_win-1e-5,"tower fixed-fan outlet",residual_tol=1e-7)
+    r,info=_tower_eval(s,m_t,t_win,t,t,f_liq,inp,w_in,h_in,P)
+    if info is None or abs(r)>1e-7:
+        raise NumericalFailure("tower fixed-fan residual/domain check failed")
+    return dict(info,t_out=t,f_liq=f_liq,w_in=w_in,h_in=h_in,residual=r)
 
 
 # ---------------------------------------------------------------- CW loop

@@ -1,0 +1,5 @@
+# Optional: external-data adapters and analyses (dc_validation, examples/almeria_tower, examples/esif_profile)
+-r requirements.txt
+netCDF4>=1.6
+pandas>=2.1
+pyarrow>=14

@@ -5,3 +5,15 @@
 - `synthetic_schedule.csv`: three held half-hour input rows, deliberately invented; constant reference service within each row, local entering-air weather, illustrative prices in generic currency/kWh and currency/m³. Time is elapsed seconds (not calendar observations), initial design condition and chemistry are specified in the example. This is not telemetry, tariff data, a typical meteorological year, or a validation dataset.
 
 No third-party dataset copied into this repository. See [source register](../docs/sources.md) for candidates, what they can support and necessary validation. Before importing, record origin, version/subset/date, license, field units, timestamp/timezone and QC/transformation lineage. Store raw files separately from processed inputs; avoid committing private telemetry or bulky unlicensed vendor data. Preserve checksums and missing-value/quality flags.
+
+## External evidence (not committed)
+
+`python scripts/fetch_external_data.py` downloads raw third-party files into `data/external/` (git-ignored) and writes `data/external/MANIFEST.csv` with URL, size, SHA-256 and retrieval time. Install `requirements-data.txt` to read them. Files are never edited; screening happens in the adapters (`dc_validation.py`, `examples/esif_profile.py`).
+
+| Dataset | Content | License / terms | Known limits | Used in |
+|---|---|---|---|---|
+| `almeria_wct` (Zenodo 10806201) | 165 steady points, CIEMAT-PSA pilot wet tower: ambient T/RH, water in/out T, flow, fan %, water consumed | CC BY 4.0; cite Serrano et al., Energy 303 (2024) 131844 | No pressure, fan power, exit air or makeup temperature; README says 132 points, files hold 165; airflow correlation consistent only when read in Hz | `examples/almeria_tower.py` → `docs/tower_validation.txt` |
+| `esif_heat` (GitHub M-D-Murphy/Data-Centre-Waste-Heat @ f2f733a) | 1-min air/liquid heat and supply/return T, ESIF Sep 2016–Aug 2017 | Repository states no license; reuse rights unconfirmed | Local time (−6 h vs OEDI); 86.7% coverage, 3,651 duplicate stamps; **liquid heat = IT power − air heat** (computed residual, not a meter) | `examples/esif_profile.py` → `docs/esif_profile.txt` |
+| `esif_power_weather` (OEDI 8616) | 1-min IT, cooling, pump, HVAC, plug kW and outdoor T(°F)/RH, Nov 2015–Aug 2025 | OEDI public data | `pue` column is derived from the components; outliers screened; no water; OEDI links to `data.nrel.gov` are dead, files served from `data.nlr.gov` | `examples/esif_profile.py` |
+
+What could not be fetched automatically and how to get it by hand: [docs/data_acquisition.md](../docs/data_acquisition.md).

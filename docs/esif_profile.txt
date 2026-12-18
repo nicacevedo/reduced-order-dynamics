@@ -1,0 +1,57 @@
+ESIF HPC data center: measured heat capture, energy and peaks
+==============================================================================
+heat data quality: raw_rows=459161, unparsed_times=0, duplicate_stamps=3651, unique_minutes=455510, coverage=0.867, gaps_over_1h=14, longest_gap_h=39.783
+power: 2015-11-10 03:00:01 to 2025-08-29 04:35:08.461000, 4569543 rows (timezone not stated)
+weather: 2016-06-12 06:00:18 to 2025-08-29 18:51:19.790000, 4034916 rows
+
+1. Clock alignment: corr(heat, IT) lag 0 = 0.811; best lag -6 h corr = 0.990
+
+2. Heat capture relative to measured IT power (hourly, 7326 matched hours)
+   (air+liquid loop heat)/IT percentiles 1/10/50/90/99: 0.978 0.996 1.000 1.002 1.028
+   liquid heat / IT median 0.808; air heat / IT median 0.192
+   regression: heat_kW = 5.2 + 0.994 * IT_kW
+   month     IT kW   air kW  liquid kW  median capture
+   2016-09    783.4   159.9     623.6   1.000
+   2016-10    857.3   162.0     695.3   1.000
+   2016-11    879.8   173.4     706.3   1.000
+   2016-12    892.7   164.3     728.6   0.999
+   2017-01    916.3   155.3     760.2   0.999
+   2017-02    940.6   168.5     771.2   1.000
+   2017-03    968.8   172.6     795.9   1.000
+   2017-04    884.4   173.3     711.1   1.000
+   2017-05    908.1   174.4     733.7   1.000
+   2017-06    903.1   177.2     725.9   1.000
+   2017-07    884.3   177.8     706.5   1.000
+   2017-08    910.4   179.1     731.2   1.000
+
+2b. Identity test on 454156 matched minutes: |q_air + q_liq - IT| < 0.02 kW in 66.5%; < 1 kW in 70.9%
+   FINDING: the 'liquid heat' series equals measured IT power minus air-loop heat
+   (to the 0.01 kW printing precision) in most minutes. It is a computed residual,
+   not a liquid-loop heat-meter measurement, so neither the ~0.80 liquid share nor
+   capture ~1.000 is independent evidence. Liquid supply/return temperatures and the
+   air-loop heat may still be measured; implied liquid flow = q_liq/(cp dT) is circular.
+
+3. Facility energy and peak stress by year (15-min means; complete-ish years only)
+   year  cov   IT MWh  fac MWh  PUE_E   cool+pump MWh  peak15 kW  mean kW  peak/mean  P99.9/mean  max 1h ramp kW
+   2016  0.54     7339     7603  1.036          148.0       1023      866       1.18        1.17            623
+   2017  0.99     7970     8243  1.034          159.9       1064      941       1.13        1.12            884
+   2018  0.95     9462     9759  1.031          182.1       2332     1114       2.09        1.96            816
+   2019  0.98    10395    10702  1.030          191.5       1970     1222       1.61        1.51            832
+   2020  0.99     9094     9354  1.029          158.4       1332     1065       1.25        1.24            471
+   2021  0.98    10844    11109  1.024          167.8       1625     1268       1.28        1.26           1077
+   2022  0.87    10475    10875  1.038          294.4       1623     1241       1.31        1.28            826
+   2023  0.93    18367    18988  1.034          504.3       3940     2168       1.82        1.77           1438
+   2024  0.96    23967    25658  1.071          439.8       4171     2921       1.43        1.38           2135
+   PUE_E = annual facility energy / IT energy (ratio of integrals).
+
+4. Cooling auxiliaries vs weather (65270 matched hours, 2016-2025)
+   wet bulb bin C   hours   IT kW   tower fans+heat trace kW   pumps kW   (cool+pump)/IT
+   [ -40, -5)     6471    1189                  8.7           9.8    0.0185
+   [  -5,  0)    11546    1211                 14.7          10.9    0.0207
+   [   0,  5)    13821    1209                  7.4          13.2    0.0174
+   [   5, 10)    11565    1233                  7.4          15.5    0.0176
+   [  10, 15)    14495    1226                  8.7          19.3    0.0218
+   [  15, 25)     7371    1243                 15.3          22.9    0.0285
+   corr(cool+pump, twb) = 0.268; corr(cool+pump, IT) = 0.662
+   Water use is not in these sources: tower makeup must come from NREL-reported
+   annual figures or a data request (see docs/data_acquisition.md).

@@ -55,6 +55,8 @@ ka_ref,1800.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not m
 ka_speed_exp,0.8,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
 ka_flow_exp,0.2,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
 m_cw_ref,600.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+tower_m_min,150.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+tower_m_max,600.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
 m_da_ref,800.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
 p_tower_fan_ref,150000.0,W,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
 s_min,0.2,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation

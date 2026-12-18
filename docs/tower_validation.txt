@@ -1,0 +1,54 @@
+Wet cooling tower validation: CIEMAT-PSA pilot (Zenodo 10806201, CC BY 4.0)
+==============================================================================
+points: 165  Exp1=33  Exp2=115  Exp3=17
+note: dataset description says 132 points (Exp1: 19 tests); files hold 165 (Exp1: 33).
+site pressure assumed 95461 Pa (500 m std atmosphere; not recorded)
+duty kW: 48.4-207.3; water lost L/h: 53-351
+measured latent fraction f_L = lost*h_fg/duty, percentiles 0/10/50/90/100: 0.587 0.842 0.907 1.053 2.101
+screen flag (duty u>10% or f_L outside 0.5-1.2): 12 points; all metrics given for all points and for unflagged points
+
+A. Evaporation at measured duty, saturated exit air, no fitted coefficient [L/h]
+  airflow correlation read in  hz: all   n=165  bias=-6.066  mae=7.549  rmse=12.502  mape=4.675  mpe=-3.303  within_u=0.958  within_2u=0.976
+                                   clean n=153  bias=-4.866  mae=6.444  rmse=7.622  mape=4.473  mpe=-3.015  within_u=0.980  within_2u=0.993
+                                   Exp1  n=33  bias=-8.937  mae=10.534  rmse=16.646  mape=4.560  mpe=-3.946  within_u=0.909  within_2u=0.939
+                                   Exp2  n=115  bias=-4.953  mae=6.595  rmse=11.539  mape=4.696  mpe=-2.919  within_u=0.965  within_2u=0.983
+                                   Exp3  n=17  bias=-8.020  mae=8.212  rmse=8.847  mape=4.757  mpe=-4.654  within_u=1.000  within_2u=1.000
+  airflow correlation read in pct: all   n=165  bias=9.315  mae=17.239  rmse=24.385  mape=10.989  mpe=7.366  within_u=0.552  within_2u=0.794
+                                   clean n=153  bias=12.198  mae=15.407  rmse=20.577  mape=10.441  mpe=8.172  within_u=0.569  within_2u=0.824
+
+B. Sensitivity of A (median relative change in predicted water lost)
+  airflow x0.8          -0.97%  (MAPE 5.59%)
+  airflow x1.2          +1.32%  (MAPE 4.88%)
+  pressure 101325 Pa    -1.08%  (MAPE 5.35%)
+  pressure 92000 Pa     +0.67%  (MAPE 4.33%)
+  makeup at 20 C        -0.72%  (MAPE 5.02%)
+  => with duty known, evaporation is insensitive to airflow: water prediction does not
+     depend on the uncertain airflow map, but airflow cannot be identified from water.
+
+C. Merkel conductance fit on outlet temperature, leave-one-campaign-out
+   parameters: ka_ref [kg/s] at m_da=5, m_w=5 kg/s; ka ~ (m_da)^a (m_w)^b
+  hold out Exp1: ka_ref=7.670±0.438  a=0.786±0.046  b=0.449±0.040  cond(J)=7.1e+00  corr(a,b)=-0.40
+     train outlet RMS normalized residual 3.00
+     held-out outlet T [K]  n=33  bias=0.088  mae=0.341  rmse=0.426  mape=1.106  mpe=0.344  within_u=0.394  within_2u=0.606
+     held-out water [L/h]   n=33  bias=-8.752  mae=13.324  rmse=19.096  mape=6.532  mpe=-4.694  within_u=0.697  within_2u=0.939
+  hold out Exp2: ka_ref=6.831±0.196  a=0.661±0.027  b=0.284±0.037  cond(J)=4.4e+00  corr(a,b)=+0.02
+     train outlet RMS normalized residual 1.69
+     held-out outlet T [K]  n=115  bias=-0.313  mae=0.488  rmse=0.755  mape=1.584  mpe=-1.002  within_u=0.278  within_2u=0.574
+     held-out water [L/h]   n=115  bias=0.354  mae=10.394  rmse=15.193  mape=8.125  mpe=1.515  within_u=0.765  within_2u=0.974
+  hold out Exp3: ka_ref=7.697±0.273  a=0.797±0.029  b=0.429±0.034  cond(J)=4.7e+00  corr(a,b)=-0.31
+     train outlet RMS normalized residual 2.87
+     held-out outlet T [K]  n=17  bias=0.252  mae=0.428  rmse=0.514  mape=1.402  mpe=0.861  within_u=0.235  within_2u=0.471
+     held-out water [L/h]   n=17  bias=-11.109  mae=11.930  rmse=13.996  mape=7.981  mpe=-7.663  within_u=0.588  within_2u=1.000
+  pooled held-out outlet T  n=165  bias=-0.174  mae=0.453  rmse=0.679  mape=1.470  mpe=-0.540  within_u=0.297  within_2u=0.570
+  pooled held-out water     n=165  bias=-2.648  mae=11.138  rmse=15.937  mape=7.792  mpe=-0.672  within_u=0.733  within_2u=0.970
+
+D. Water-lost residual (test A, hz) against ambient relative humidity
+  RH 0.00-0.20: n= 37  mean error  -1.30%  median  -2.03%  Tdb median 29.7 C
+  RH 0.20-0.30: n= 48  mean error  -2.59%  median  -3.01%  Tdb median 26.8 C
+  RH 0.30-0.45: n= 38  mean error  -3.57%  median  -3.43%  Tdb median 24.4 C
+  RH 0.45-1.01: n= 30  mean error  -5.11%  median  -5.51%  Tdb median 21.7 C
+  linear trend (clean): error% = -0.08 -9.17*RH
+
+Reference: Serrano et al. 2024 Poppe model MAPE 0.87% outlet T, 3.74% water consumption.
+Pilot tower parameters do not transfer to the 10 MW synthetic tower; what transfers is
+the tested evaporation closure (saturated-exit energy/moisture balance) and its bias.
