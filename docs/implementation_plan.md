@@ -1,6 +1,6 @@
-# Implementation plan v5: dynamic F1, then F2
+# Implementation plan v6: dynamic F1 and restricted F2
 
-**Status:** Limited positive-flow F1 is implemented in [dc_plant.py](../dc_plant.py) and [dc_simulator.py](../dc_simulator.py). The [original 10 MW reference](reference_case.md) remains the regression oracle; the [model specification](model.md) is the general physical contract. F2 is a formulation, not an implemented optimizer. No coefficients are site-validated.
+**Status:** Limited positive-flow F1 is implemented in [dc_plant.py](../dc_plant.py) and [dc_simulator.py](../dc_simulator.py). The [original 10 MW reference](reference_case.md) remains the regression oracle; the [model specification](model.md) is the general physical contract. Restricted F2 is implemented in [dc_catalog.py](../dc_catalog.py): fixed positive staging, exact held chemistry, no thermal scheduling states. Section 4 remains the general formulation; see the [synthetic replay record](catalog_study.txt). No coefficients are site-validated.
 
 ## 1. F1 scope
 
@@ -75,6 +75,8 @@ The steady feedforward term is exact at target for the assumed water model; feed
 Use physics to screen candidate states, then compare matched dynamic and algebraic variants across intended cases. Separate numerical grid consistency, model reduction error, and optimization policy resolution (same underlying physical disturbance history, different command-update times). Numerical test tolerances are not application accuracy tolerances.
 
 ## 4. F2: exact joint operating-point catalog
+
+**Implemented subset:** SciPy/HiGHS MILP with one binary per screened point, concentration disaggregation, bounded endpoint and terminal tracer, optional horizon makeup and per-row mean power caps. Fixed staging must match initial history. Typed failures are retained in the screening record. Stage prices in code are currency/kWh and currency/m³, with explicit conversions. No PWL interpolation, commitment scheduling, thermal/TES/backlog control or general robust optimization. Independent enumeration and algebraic replay test exactness within the catalog; dynamic replay is required to check the approximation. The replay wrapper checks terminal chemistry, horizon makeup and row-mean power caps on realized trajectories as well as forward sample feasibility; violations are not hidden (use explicit diagnostic replay to inspect failed obligations). See [research protocol](research_protocol.md).
 
 Generate supported steady candidates $j\in\mathcal J_k$ at forecast $w_k$, including actual temperatures, flows, mode, duties, power/water, allowable commands. Each meets hard limits; explicitly decide allowed tracking deviations. Each point supplies the same workload/service. Use one binary $\delta_{kj}$ per point:
 $$

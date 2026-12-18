@@ -1,5 +1,10 @@
 Python 3.12.16
 numpy 2.3.5 scipy 1.17.0
+test_heat_meter_covariance (test_catalog_analysis.AnalysisTests.test_heat_meter_covariance) ... ok
+test_reconciliation (test_catalog_analysis.AnalysisTests.test_reconciliation) ... ok
+test_registry_matches_defaults (test_catalog_analysis.AnalysisTests.test_registry_matches_defaults) ... ok
+test_real_catalog_and_replay (test_catalog_analysis.CatalogTests.test_real_catalog_and_replay) ... ok
+test_zero_liquid_rate (test_catalog_analysis.CatalogTests.test_zero_liquid_rate) ... ok
 test_backward_euler_limit_counterexample (test_dynamics.DynamicsTests.test_backward_euler_limit_counterexample) ... ok
 test_chemistry_against_ivp (test_dynamics.DynamicsTests.test_chemistry_against_ivp) ... ok
 test_fir_pulse_tail_and_initialization (test_dynamics.DynamicsTests.test_fir_pulse_tail_and_initialization) ... ok
@@ -25,6 +30,11 @@ test_legacy_regression (test_simulator.SimulatorTests.test_legacy_regression) ..
 test_unsupported_map_and_state (test_simulator.SimulatorTests.test_unsupported_map_and_state) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 25.557s
+Ran 28 tests in 44.288s
 
 OK
+
+Additional reproduction checks:
+- Original reference output: byte-identical to prior record.
+- Catalog study after replay-cap safeguard: byte-identical to initial v6 run.
+- Matched four-grid study: see dt_study.txt.

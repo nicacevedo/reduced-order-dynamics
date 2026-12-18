@@ -1,0 +1,80 @@
+identifier,value,unit,source_class,repo_source,calibration,uncertainty,validity
+p_it_ref,10000000.0,W,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_it_ref,830.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+t_in_ref,24.0,degC,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+fan_share,0.04,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+leak_slope,0.001,1/K,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+flow_slope,0.03,1/K,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+t_in_min,20.0,degC,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+t_in_max,27.0,degC,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+p_fan_ref,500000.0,W,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_a_ref,871.5,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_a_min,400.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_a_max,1100.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+p_fan_max,1000000.0,W,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+ua_coil,700000.0,W/K,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+ua_air_share,0.75,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+n_air,0.65,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+n_water,0.8,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_w_ref,420.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_coil_min,100.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_coil_max,600.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+dew_margin,1.0,K,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+dp0_chw,250000.0,Pa,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+kh_chw,1100000.0,Pa/(m3/s)^2,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+eta_chw,0.8,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+heat_frac_chw,0.8,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+dp_max_chw,700000.0,Pa,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+p_max_chw,600000.0,W,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+chw_min_flow_bypass,False,bool,synthetic topology/control assumption,docs/implementation_plan.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+n_units,3,count,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+q_unit,4000000.0,W,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+cop_ref,6.5,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+lift_ref,28.0,K,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+plr_coef,0.3,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+plr_opt,0.9,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+approach_evap,3.0,K,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+approach_cond,3.0,K,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+plr_min,0.25,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+lift_min,10.0,K,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+lift_max,40.0,K,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+t_cond_out_min,20.0,degC,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+t_cond_out_max,42.0,degC,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+t_cond_in_min,20.0,degC,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_evap_min_unit,100.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_evap_max_unit,220.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+min_on_s,1800.0,s,synthetic topology/control assumption,docs/implementation_plan.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+min_off_s,900.0,s,synthetic topology/control assumption,docs/implementation_plan.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+dp_cw,200000.0,Pa,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+eta_cw,0.8,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+heat_frac_cw,0.8,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+p_max_cw,200000.0,W,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_cw_unit_min,150.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_cw_unit_max,250.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+ka_ref,1800.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+ka_speed_exp,0.8,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+ka_flow_exp,0.2,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_cw_ref,600.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_da_ref,800.0,kg/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+p_tower_fan_ref,150000.0,W,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+s_min,0.2,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+tower_bypass_max,0.0,1,synthetic topology/control assumption,docs/implementation_plan.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+drift_frac,1e-05,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+volume,150.0,m3,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+c_max,0.5,kg/m3,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+b_max,0.002777777777777778,m3/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+m_max,0.011111111111111112,m3/s,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+a0,100000.0,W,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+a1,0.02,1,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+a2,3e-09,1/W,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+p_aux,100000.0,W,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+p_service_max,16000000.0,W,synthetic engineering assumption,docs/reference_case.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+v_chw_supply,0.0,m3,optional inventory disabled by default,docs/implementation_plan.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+v_chw_return,0.0,m3,optional inventory disabled by default,docs/implementation_plan.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+v_cw_supply,0.0,m3,optional inventory disabled by default,docs/implementation_plan.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+v_cw_return,0.0,m3,optional inventory disabled by default,docs/implementation_plan.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+c_solid,0.0,J/K,optional inventory disabled by default,docs/implementation_plan.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+g_solid,0.0,W/K,optional inventory disabled by default,docs/implementation_plan.md,not measured or calibrated,not quantified,declared map/topology; no extrapolation
+CA,1006.0,J/(kg K),constant-property approximation,dc_plant.py; docs/model.md Appendix A,engineering proxy; not site fit,not quantified,sensible constant-property domain
+CW,4180.0,J/(kg K),constant-property approximation,dc_plant.py; docs/model.md Appendix A,engineering proxy; not site fit,not quantified,sensible constant-property domain
+RHO,1000.0,kg/m3,constant-property approximation,dc_plant.py; docs/model.md Appendix A,engineering proxy; not site fit,not quantified,sensible constant-property domain

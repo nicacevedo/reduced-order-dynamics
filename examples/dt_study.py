@@ -19,7 +19,7 @@ def study():
     algebraic=Params(chw_min_flow_bypass=True)
     print("Synthetic step (10 -> 9 MW reference, TSA 24 -> 25 C, weather 32/25 -> 31/24 C)")
     print("mode,dt_min,facility_kWh,makeup_m3,c_end_kg_m3,CHW_return_C,solid_C,max_scaled_balance,sampled_peak_IT_inlet_C")
-    for mode,p,grids in (("dynamic",dynamic,(300,1800,3600)),("algebraic",algebraic,(300,1800,3600))):
+    for mode,p,grids in (("dynamic",dynamic,(300,900,1800,3600)),("algebraic",algebraic,(300,900,1800,3600))):
         x=initial_state(i,c,p,concentration=.4,units=units)
         for dt in grids:
             rs=run(x,[Interval(new_i,new_c,float(dt))]*int(3600/dt),p,max_step_s=300,rtol=1e-6)

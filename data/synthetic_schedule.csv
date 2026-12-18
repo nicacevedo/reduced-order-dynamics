@@ -1,0 +1,4 @@
+start_s,duration_s,p_it_W,tdb_C,twb_C,electricity_per_kWh,makeup_per_m3,blowdown_per_m3
+0,1800,10000000,32,25,0.10,2.0,0.5
+1800,1800,9000000,31,24,0.16,2.0,0.5
+3600,1800,9000000,30,23,0.08,2.0,0.5

@@ -1,10 +1,10 @@
 # Data center reduced-order dynamics
 
-**Model specification v5 | 2026-12-17**
+**Model specification v6 | 2026-12-18**
 
 ## 0. Scope and recommended starting model
 
-The purpose is to evaluate, simulate, estimate and eventually optimize the electricity, water and thermal operation of a data center on a chosen **decision interval** (e.g. 5, 30 or 60 minutes). The interval determines when information is updated and commands can change; it does not impose the physical time constants or turn every process into steady state.
+The purpose is to evaluate, simulate, estimate and optimize the electricity, water and thermal operation of a data center on a chosen **decision interval** (e.g. 5, 30 or 60 minutes). The interval determines when information is updated and commands can change; it does not impose the physical time constants or turn every process into steady state.
 
 Start with the simplest closed, physically feasible model:
 
@@ -13,7 +13,7 @@ Start with the simplest closed, physically feasible model:
 3. Use exact held-input scalar dynamics or fixed-flow delay weights when justified. For changing flow, use conservative mixed volumes in optimization or fluid parcels in simulation. Do not use a free fractional lag of IT power to represent controllable cooling.
 4. Define actual local controls, solve the closed model, then derive a tractable scheduling approximation from joint feasible operating points. Replay candidate schedules against the original model.
 
-The default architecture is contained air-cooled IT, CRAH coils, a chilled-water (CHW) circuit, water-cooled chillers, a condenser-water (CW) circuit and a wet tower. Independent modules extend it to direct liquid cooling, dry/hybrid rejection, integrated or exclusive economization, and storage. Only enable installed equipment and physically possible connections. The [reference case](reference_case.md) is a synthetic, reproducible positive-flow plant; the [dynamics checks](../tests/test_dynamics.py) verify individual mathematical operators. The [F1 simulator](../dc_simulator.py) additionally couples optional header and solid states to attained operating points and integrates resources chronologically. Its scope and tested branches are in the [implementation plan](implementation_plan.md). None constitutes validation of an actual facility. This specification is ready as a basis for research model construction, not a certified controller or fully implemented universal plant.
+The default architecture is contained air-cooled IT, CRAH coils, a chilled-water (CHW) circuit, water-cooled chillers, a condenser-water (CW) circuit and a wet tower. Independent modules extend it to direct liquid cooling, dry/hybrid rejection, integrated or exclusive economization, and storage. Only enable installed equipment and physically possible connections. The [reference case](reference_case.md) is a synthetic, reproducible positive-flow plant; the [dynamics checks](../tests/test_dynamics.py) verify individual mathematical operators. The [F1 simulator](../dc_simulator.py) additionally couples optional header and solid states to attained operating points and integrates resources chronologically. Its scope and tested branches are in the [implementation plan](implementation_plan.md). A [restricted joint-catalog optimizer](../dc_catalog.py) and reproducible [paired replay](catalog_study.txt) now implement the initial F2 case. For research design, estimation, data and resolution selection, see [research protocol](research_protocol.md) and [source register](sources.md). None constitutes validation of an actual facility. This specification is ready as a basis for research model construction, not a certified controller or fully implemented universal plant.
 
 ### 0.1 Notation and conventions
 
@@ -65,7 +65,7 @@ $$
 \tag{2}
 $$
 
-$P^{ch\to CW}$ is the portion of actual chiller power entering this rejection path. $Q^{wet}$ is the **net process-side liquid duty**, not outdoor moist-air enthalpy gain (§6.3). Summing (2) cancels internal transfer: total accumulation = IT heat + assigned electrical heat + environmental gains − external losses − net rejection. If tower/coil/pipe storage is explicit, include it in the total and replace the respective equal-port duty with its actual inlet/outlet transfers. For a wet open system also include external liquid enthalpy fluxes and air moisture/enthalpy streams in a full site energy audit. A loop inventory is the sum of its physical states, not a temperature closure.
+$P^{ch\to CW}$ is the portion of actual chiller power entering this rejection path. $Q^{wet}$ is the **net process-side liquid duty**, not outdoor moist-air enthalpy gain (§6.3). Summing (2) cancels internal transfer: total accumulation = IT heat + assigned electrical heat + environmental gains − external losses − net rejection. If tower/coil/pipe storage is explicit, include it in the total and replace the respective equal-port duty with its actual inlet/outlet transfers. For a wet open system also include external liquid enthalpy fluxes and air moisture/enthalpy streams in a full site energy audit. A loop inventory is the sum of its physical states, not a temperature closure. Conservation is necessary, not sufficient: passive transfer needs actual driving potentials, refrigeration needs a physically feasible lift, and stored heat is not necessarily deliverable cooling. A reversible refrigerator between absolute-temperature reservoirs $T_L<T_H$ satisfies $COP\le T_L/(T_H-T_L)$; use actual refrigerant-side reservoirs (not arbitrary water temperatures) and compare on the same equipment boundary. This is a sanity check, not an equipment curve.
 
 ## 2. Which dynamics to retain?
 
@@ -84,7 +84,7 @@ Define $t_k=k\Delta t$. Select dynamics for each topology and research question,
 
 Example only: 100 m³ CHW at 0.5 m³/s has 200 s nominal turnover and $C\approx418$ MJ/K. A 2 K swing stores 836 MJ, only 84 s of 10 MW load, but 28% of a five-minute 10 MW energy transfer. Thus hourly algebraic operation may be defensible, while finer transients may need retained states. This is not a site performance claim.
 
-Use three practical levels: **F1** nonlinear forward reference with necessary states and local controls; **F2** scheduling using discrete feasible operating points or validated local PWL maps and the same slow balances; **F3** short-horizon nonlinear supervisory optimization with explicit thermal states when material. A separate **F0** high-fidelity fast transient/spatial model is needed for failure ride-through. To validate an algebraic reduction, compare it against a matched F1 variant with plausible physical inventories switched on and identical forcing, controls and equipment maps. Use physical scales to select candidate states first; both variants still need external validation. Compare only supported modes. The first task is to close and validate F1, not optimize an incomplete physical model.
+Use practical application profiles (not a total fidelity ordering): **F1** nonlinear forward reference with necessary states and local controls; **F2** scheduling using discrete feasible operating points or validated local PWL maps and the same slow balances; **F3** short-horizon nonlinear supervisory optimization with explicit thermal states when material. A separate **F0** high-fidelity fast transient/spatial model is needed for failure ride-through. To validate an algebraic reduction, compare it against a matched F1 variant with plausible physical inventories switched on and identical forcing, controls and equipment maps. Use physical scales to select candidate states first; both variants still need external validation. Compare only supported modes. Select independent spatial, state, forcing, closure, control, hydraulic and uncertainty resolutions according to the quantity of interest; see [research protocol](research_protocol.md#2-select-resolution). The first task is to close and verify each supported F1 branch, not optimize an incomplete physical model.
 
 ## 3. General reduced-order model
 
@@ -97,7 +97,10 @@ Use three practical levels: **F1** nonlinear forward reference with necessary st
 | $u_k$ | Commands/decisions | Service allocation, setpoints, staging, speeds/valves where controllable, blowdown |
 | $w_k$ | Exogenous inputs | Work arriving, weather, water quality, prices, availability |
 | $\theta,\mathcal G$ | Parameters and installed graph | Volumes, property/curve coefficients, capacity, controls, connectivity |
-| $y_k$ | Outputs and measurements | Metered resources, temperatures, delivered service, constraints |
+| $m_k$ | Discrete mode/state | Unit status, active topology, timer history (may be included in $x_k$) |
+| $d$ | Installed design choices | Capacity, topology, equipment selection |
+| $y_k$ | Physical/model outputs | Metered quantities before measurement error, delivered service, constraints |
+| $y_j^{obs}$ | Observations | Time-stamped samples, averages or cumulative meters with error/bias |
 
 Roles are instance-specific: workload may be prescribed in $w$ or controllable in $u$; measured temperature is an output used in estimation. Known parameters are not independent decisions. Treat prices as objective inputs rather than physical dynamics.
 
@@ -107,7 +110,7 @@ $$
 \dot x=f(x,z,u,w;\theta,\mathcal G),\quad 0=g(x,z,u,w;\theta,\mathcal G),\quad y=h(x,z,u,w;\theta,\mathcal G).
 $$
 
-Discrete histories, mode updates and timers augment this DAE. The common interval model is
+Discrete histories, mode updates and timers augment this DAE. Each active mode $m$ has its own closure $(f_m,g_m,h_m)$; on events $m^+=\Psi(m^-,x^-,u,w)$ and $x^+=\mathcal R(m^-,m^+,x^-,z^-)$, conserving physical inventories including any explicit event transfers. Observations are separately modeled as $y_j^{obs}=\mathcal H_j[x(\cdot),z(\cdot),u(\cdot)]+b_j+\epsilon_j$, where $\mathcal H_j$ specifies the meter support. A known input, its forecast, and a realized observation are different objects. The common interval model is
 
 $$
 \boxed{\begin{aligned}
@@ -125,7 +128,7 @@ $$
 x_k=x(t_k),\qquad \bar q_k=\Delta t^{-1}\int_{t_k}^{t_{k+1}}q(t)dt.
 $$
 
-Hold commands per interval, not necessarily weather or local control signals. Measurements, decision and integration grids may differ. For fast algebraic components solve one held operating point per interval. For coupled retained nonlinear thermal states, a simple optimization closure is backward Euler: evaluate connected constitutive laws and port fluxes at the same right-end representative state and use them in (1). For example
+Hold commands per interval, not necessarily weather or local control signals. Sensor sampling, input resolution, local control, supervisory decision, numerical integration and reporting grids may all differ; record their alignment and event times independently (including irregular intervals $\Delta t_k=t_{k+1}-t_k$). For fast algebraic components solve one held operating point per interval. For coupled retained nonlinear thermal states, a simple optimization closure is backward Euler: evaluate connected constitutive laws and port fluxes at the same right-end representative state and use them in (1). For example
 
 $$
 C(T_{k+1}-T_k)/\Delta t=\dot m_k c_p(T_{in,k}^*-T_{k+1})+H_k-L^Q_k.
@@ -274,7 +277,7 @@ With negligible storage and all modeled electric work rejected at the condenser,
 $$
 Q^{avail}=Q^{ref}f_{cap}(T_{evap,out},T_{cond,*}),\quad PLR=Q^{ch}/Q^{avail},\quad P^{ch}=f_P(Q^{ch},T_{evap,out},T_{cond,*},b^{ch}).
 $$
-Use actual-duty COP $P=Q^{ch}/COP$ only if defined on that basis. EnergyPlus Electric:EIR and ReformulatedEIR use different condenser-temperature/PLR conventions; a common EIR map scales available capacity by reference EIR, temperature and PLR modifiers, then applies the source's cycling/unloading conventions [R1, R8]. Import the whole coherent map; reconcile any library false-load convention with the external first law, not an extra arbitrary condenser heat term. Parallel identical units with equal share: $P^{plant}=N f_P(Q^{ch}/N,\ldots)$; do not divide by zero at off. Leaving-condenser maps are coupled implicitly with the condenser port balance. Direct air-cooled chillers use their air-temperature map and no CW path.
+Restrict useful duty to $Q^{ch}\le PLR_{max}Q^{avail}$ with the source-specific definition of PLR (the synthetic reference uses $PLR_{max}=1$). Use actual-duty COP $P=Q^{ch}/COP$ only if defined on that basis. EnergyPlus Electric:EIR and ReformulatedEIR use different condenser-temperature/PLR conventions; a common EIR map scales available capacity by reference EIR, temperature and PLR modifiers, then applies the source's cycling/unloading conventions [R1, R8]. Import the whole coherent map; reconcile any library false-load convention with the external first law, not an extra arbitrary condenser heat term. Parallel identical units with equal share: $P^{plant}=N f_P(Q^{ch}/N,\ldots)$; do not divide by zero at off. Leaving-condenser maps are coupled implicitly with the condenser port balance. Direct air-cooled chillers use their air-temperature map and no CW path.
 
 **Limits:** derated capacity, continuous minimum PLR or modeled cycling/unloading, operating lift, entering/leaving temperatures, flows, electric input, staging/start and minimum run/off constraints, head pressure/freeze protection. Standby/false load depend on actual mode.
 
@@ -444,7 +447,7 @@ Sum external raw withdrawal once, including pretreatment, humidification, adiaba
 $$
 PUE=\mathcal E^{facility}/\mathcal E^{IT},\qquad WUE_{withdrawal}=W^{withdrawal}[L]/\mathcal E^{IT}[kWh].
 $$
-Ratios of integrated quantities, not average interval ratios. Use actual utility peak window and separately report site versus upstream water/carbon, with consistent intensity units and boundaries [R9].
+Ratios of integrated quantities, not average interval ratios; neither a smaller PUE nor a smaller WUE alone proves a smaller resource footprint or more useful work. Report evaporation and consumption intensity separately, the latter using explicitly defined ultimate water destinations and return flows; the custom withdrawal WUE is not automatically ISO WUE. If relevant, derive water per unit of delivered service, source-specific freshwater withdrawal, useful heat export at required supply temperature, and upstream electricity-related water/carbon from a declared location/time/intensity convention. Scarcity-weighted impacts are not physical volumes. Use actual utility peak window and separately report site versus upstream water/carbon, with consistent intensity units and boundaries [R9].
 
 ## 8. Integrated plant and technology choices
 
@@ -524,7 +527,7 @@ The selected $\chi_{kj}$ equals $c_k$ and the others are zero, so the linear for
 4. Evaluate energy, water, peak and temperature errors relative to intended tolerances; use held-out facility data or trusted detailed simulation before site prediction.
 5. Replay an optimization candidate with original equipment/controls, states, weather and limits; reject/refine infeasible or materially inaccurate schedules.
 
-A tiny numerical balance residual checks implemented equations, not predictive accuracy. Set quantitative tolerances by application and constraint margins; do not claim universal accuracy. The current repository contains operator, synthetic normal-plant and positive-flow coupled thermal replay checks including a load/setpoint/weather step, not an implemented full hybrid plant or validated optimization solver.
+A tiny numerical balance residual checks implemented equations, not predictive accuracy. Set quantitative tolerances by application and constraint margins; do not claim universal accuracy. The repository contains operator tests, synthetic normal-plant and positive-flow coupled thermal replay checks (including a load/setpoint/weather step), and a restricted finite-catalog optimization with nonlinear replay. It does not establish a full hybrid plant, site validation or globally optimal continuous control.
 
 ## Appendix A — Physical laws and specialized dynamics
 
@@ -823,7 +826,7 @@ Set tolerances for the intended outputs and constraints. Numerical test toleranc
 
 The following engineering references support the component model families and technology distinctions; they are not site-specific parameter datasets. The equations here are a consistent proposed abstraction, not a claim to reproduce each reference library's complete implementation. Use the actual equipment-specific conventions when importing a curve or model.
 
-- **[R1] EnergyPlus, Engineering Reference — Chillers.** Electric:EIR capacity, temperature and part-load performance conventions; cycling and condenser models. <https://energyplus.readthedocs.io/en/stable/guides/engineering-reference/14.3-chillers.html>
+- **[R1] EnergyPlus 25.2, Engineering Reference — Chillers.** Electric:EIR capacity, temperature and part-load performance conventions; cycling and condenser models. <https://bigladdersoftware.com/epx/docs/25-2/engineering-reference/chillers.html>
 - **[R2] EnergyPlus 25.1, Engineering Reference — Cooling Towers and Evaporative Fluid Coolers.** Wet tower models, dry fluid cooler effectiveness models, evaporation/drift/blowdown approaches. <https://bigladdersoftware.com/epx/docs/25-1/engineering-reference/cooling-towers-and-evaporative-fluid-coolers.html>
 - **[R3] ASHRAE Handbook — Design and Application of Controls, Chapter 48.** Water-side economization and integrated series operation. <https://handbook.ashrae.org/handbooks/A23/IP/a23_ch48/a23_ch48_ip.aspx>
 - **[R4] ASHRAE Handbook — Data Centers and Telecommunication Facilities, Chapter 20 (2019 SI).** Data center cooling and economizer architectures. <https://handbook.ashrae.org/handbooks/A19/SI/A19_Ch20/a19_ch20_si.aspx>
@@ -831,10 +834,10 @@ The following engineering references support the component model families and te
 - **[R6] LBNL Modelica Buildings Library — Fluid.FixedResistances (v14.0.0).** Plug-flow piping, dynamic thermo-hydraulic transport and junction modeling. <https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Fluid_FixedResistances.html>
 - **[R7] ASHRAE AI Data Center technical resources — introduction and purpose. For equipment envelopes consult the applicable ASHRAE TC 9.9 Thermal Guidelines edition and vendor limits.** <https://www.ashrae.org/technical-resources/topics-and-initiatives/ai-data-center/introduction-and-purpose>; ASHRAE’s announcement of the fifth edition: <https://www.ashrae.org/news/ashraejournal/achieving-high-reliability-energy-efficiency-in-data-center-design-operations>
 - **[R8] EnergyPlus 25.2 Engineering Reference, Chillers; EIR/ReformulatedEIR.** <https://bigladdersoftware.com/epx/docs/25-2/engineering-reference/chillers.html>; <https://bigladdersoftware.com/epx/docs/9-3/tips-and-tricks-using-energyplus/difference-between-eir-and-reformulated-eir.html>
-- **[R9] Standards to consult for reporting/design/rating:** ISO/IEC 30134-2 (PUE), ISO/IEC 30134-9 (WUE), ASHRAE 90.4, AHRI 550/590 (chiller rating), CTI STD-201 (tower certification). Use applicable editions and boundaries; this document does not assert standards compliance or reproduce their requirements.
+- **[R9] Standards to consult for reporting/design/rating:** ISO/IEC 30134-2:2026 (PUE), ISO/IEC 30134-9:2022 (WUE; replacement draft, not published edition as of review), ASHRAE 90.4, AHRI 550/590 (chiller rating), CTI STD-201 (tower certification). Use applicable editions and boundaries; this document does not assert standards compliance or reproduce their requirements.
 - **[R10] LBNL Modelica Buildings, Applications.DataCenters, integrated economizer example.** <https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Applications_DataCenters_ChillerCooled_Examples.html>; liquid-cooled examples <https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Applications_DataCenters_LiquidCooled_Examples.html>.
 - **[R11] Further technical sources for calibration/verification (bibliographic leads; not independently audited here):** Braun, Klein and Mitchell (1989), effectiveness models for cooling towers and cooling coils; Kloppers and Kröger (2005), comparison of Merkel and Poppe approaches; SPECpower server measurements (not a substitute for thermal fan curves).
 - **[R12] EnergyPlus 24.1, Engineering Reference — Zone Internal Gains (ElectricEquipment:ITE:AirCooled).** Inlet-temperature and load-dependent IT power, airflow and recirculation model. <https://bigladdersoftware.com/epx/docs/24-1/engineering-reference/zone-internal-gains.html>
-- **[R13] EnergyPlus Engineering Reference — Cooling Towers and Evaporative Fluid Coolers.** Merkel/effectiveness model and evaporation closures. <https://energyplus.readthedocs.io/en/stable/guides/engineering-reference/16.1-cooling-towers-and-evaporative-fluid-coolers.html>
+- **[R13] EnergyPlus 25.2 Engineering Reference — Cooling Towers and Evaporative Fluid Coolers.** Merkel/effectiveness model and evaporation closures. <https://bigladdersoftware.com/epx/docs/25-2/engineering-reference/cooling-towers-and-evaporative-fluid-coolers.html>
 - **[R14] Modelica Buildings Library v14.0.0 — CoolingTowers.** Merkel and dry cooler model families. <https://simulationresearch.lbl.gov/modelica/releases/v14.0.0/help/Buildings_Fluid_HeatExchangers_CoolingTowers.html>
 

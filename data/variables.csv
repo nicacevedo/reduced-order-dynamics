@@ -1,0 +1,32 @@
+identifier,physical_type,unit,spatial_support,role,temporal_support,source,aggregation_or_validity
+state.concentration,intensive tracer,kg/m3,shared open CW,continuous state,boundary,initialized then solved,solute mass / volume
+state.chw[0],intensive temperature,degC,CHW supply header,state if retained,boundary,initialized then solved,energy-weighted storage
+state.chw[1],intensive temperature,degC,CHW return header,state if retained,boundary,initialized then solved,energy-weighted storage
+state.cw[0],intensive temperature,degC,CW supply header / basin,state if retained,boundary,initialized then solved,energy-weighted storage
+state.cw[1],intensive temperature,degC,CW return header,state if retained,boundary,initialized then solved,energy-weighted storage
+state.solid,intensive temperature,degC,effective room solid,state if retained,boundary,initialized then solved,effective thermal storage
+state.units.on,discrete status,bool,chiller unit,mode,boundary,prehistory and commitment,individual status
+state.units.elapsed_s,duration,s,chiller unit,mode history,boundary,prehistory and commitment,time in status
+inputs.p_it,power reference,W,IT aggregate,exogenous,held forcing,synthetic workload proxy,not completed service
+inputs.tdb,intensive temperature,degC,tower entering air,exogenous,held forcing,weather proxy,actual entering air
+inputs.twb,intensive temperature,degC,tower entering air,exogenous,held forcing,weather proxy,psychrometric validity
+inputs.c_makeup,intensive tracer,kg/m3,makeup source,exogenous,held forcing,synthetic quality,nonnegative
+commands.tsa,temperature command,degC,CRAH,decision,held command,policy,not attained value
+commands.tchws,temperature command,degC,chiller evaporator,decision,held command,policy,not header temperature
+commands.tcws,temperature command,degC,mixed tower outlet,decision,held command,policy,not attained value
+commands.ratio,flow ratio,1,CRAH/server,decision,held command,policy,limited
+commands.n_on,discrete count,count,chiller bank,decision,held command,policy,actual count constrained by timers
+commands.m_cw,mass rate,kg/s,CW loop,decision,held command,policy,actual flow bounds
+commands.blowdown,volume rate,m3/s,open CW,decision,held command,policy,liquid-loss component
+point.tin,intensive temperature,degC,ideal IT inlet,algebraic output,instant,plant map,not hotspot maximum
+point.pg,power rate,W,facility bus,algebraic output,instant,plant map,sum component power
+point.pit,power rate,W,IT meter,algebraic output,instant,plant map,includes server fans
+point.qcoil,heat rate,W,CRAH,algebraic output,instant,plant map,sensible-only domain
+point.qch,heat rate,W,chiller evaporator,algebraic output,instant,plant map,positive flow
+point.e,volume rate,m3/s,open wet tower,algebraic output,instant,plant map,saturated outlet proxy
+point.m,volume rate,m3/s,open wet tower,algebraic output,instant,plant map,makeup not necessarily whole-site withdrawal
+result.totals.pg,energy,J,facility bus,integrated output,interval,quadrature,sum
+result.totals.m,volume,m3,open wet tower,integrated output,interval,quadrature,sum
+result.sampled_inlet_max_C,sampled max,degC,ideal IT inlet,diagnostic,interval sampled,forward model,not continuous-time certificate
+summary.PUE,ratio,1,facility / IT,derived,horizon,integrated meters,undefined if IT energy zero
+summary.WUE_withdrawal_L_per_IT_kWh,ratio,L/kWh,assumed tower makeup boundary,derived,horizon,integrated meters,custom not ISO compliance

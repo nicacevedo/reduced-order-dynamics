@@ -1,0 +1,7 @@
+# Data and provenance
+
+- `f1_parameters.csv`: generated default `Params` values plus approximate fluid properties. Regenerate with `python -m examples.parameter_registry > data/f1_parameters.csv`. All defaults are synthetic engineering assumptions or explicit constant-property approximations; no measured distributions or manufacturer ratings.
+- `variables.csv`: representative, not exhaustive, interface fields and reporting support; source of truth for implemented field types is the Python dataclasses and model specification.
+- `synthetic_schedule.csv`: three held half-hour input rows, deliberately invented; constant reference service within each row, local entering-air weather, illustrative prices in generic currency/kWh and currency/m³. Time is elapsed seconds (not calendar observations), initial design condition and chemistry are specified in the example. This is not telemetry, tariff data, a typical meteorological year, or a validation dataset.
+
+No third-party dataset copied into this repository. See [source register](../docs/sources.md) for candidates, what they can support and necessary validation. Before importing, record origin, version/subset/date, license, field units, timestamp/timezone and QC/transformation lineage. Store raw files separately from processed inputs; avoid committing private telemetry or bulky unlicensed vendor data. Preserve checksums and missing-value/quality flags.
