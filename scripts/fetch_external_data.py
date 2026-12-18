@@ -41,6 +41,33 @@ SOURCES = {
         ("https://data.nlr.gov/system/files/300/1757105566-esif.influx.buildingData.outside.combined_2.parquet",
          "outside.combined.parquet", False),
     ],
+    # CIEMAT-PSA combined cooling pilot (dry cooler + wet tower + surface condenser),
+    # measured files only (*_exp.csv); model outputs (*_mod_*) deliberately excluded.
+    # GitHub juan11iguel/SOLhycool, Apache-2.0, pinned commit.
+    "solhycool": [
+        (f"https://raw.githubusercontent.com/juan11iguel/SOLhycool/"
+         f"baaff50b8d6eb7c7c55474a03b6310a4af211e62/modeling/data/{f}", f, False)
+        for f in ("README.md", "cc_out_exp.csv", "dc_exp1_exp.csv", "dc_exp3_exp.csv",
+                  "sc_exp1_exp.csv", "sc_out_exp.csv", "wct_exp1_exp.csv", "wct_exp2_exp.csv",
+                  "wct_exp3_exp.csv", "wct_out_exp.csv")
+    ],
+    # EnergyPlus reference chiller EIR curve sets (catalog-derived, not measurements)
+    "energyplus_chillers": [
+        ("https://raw.githubusercontent.com/NREL/EnergyPlus/v25.1.0/datasets/Chillers.idf",
+         "Chillers.idf", False),
+    ],
+    # ORNL Frontier exascale HPC facility, 2023, 10-min: coolant sub-loop flows/temps,
+    # waste heat, compute/accessory power, PUE. figshare 10.6084/m9.figshare.24391240.v4
+    # (data descriptor: Sci Data 2024, s41597-024-03913-w). Licence not stated on figshare.
+    "frontier_2023": [
+        ("https://ndownloader.figshare.com/files/47812750", "Frontier HPC & Facility Data.xlsx", False),
+    ],
+    # OpenStudio-Standards ASHRAE 90.1 performance curves (code-minimum equipment)
+    "ashrae901_curves": [
+        ("https://raw.githubusercontent.com/NREL/openstudio-standards/"
+         "83b1e64c6f130f02b48c8b3ad4eeb3eb4da41663/lib/openstudio-standards/standards/"
+         "ashrae_90_1/data/ashrae_90_1.curves.json", "ashrae_90_1.curves.json", False),
+    ],
 }
 
 

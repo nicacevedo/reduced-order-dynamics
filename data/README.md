@@ -10,6 +10,10 @@ No third-party dataset copied into this repository. See [source register](../doc
 
 `python scripts/fetch_external_data.py` downloads raw third-party files into `data/external/` (git-ignored) and writes `data/external/MANIFEST.csv` with URL, size, SHA-256 and retrieval time. Install `requirements-data.txt` to read them. Files are never edited; screening happens in the adapters (`dc_validation.py`, `examples/esif_profile.py`).
 
+`python scripts/import_local_sources.py` copies selected local files from the sibling `pue_wue` working tree (default `../pue_wue`) and from `~/Downloads` (raw records not otherwise available) into the same folder and manifest, recording the origin path. Only data without a stable public URL, or with manual scraping/transcription done there, are imported; everything else is fetched from its origin.
+
+**[`source_register.csv`](source_register.csv) is the complete register** (26 entries): status (fetched / imported / registered / excluded), evidence class (measured, reported, modeled, transcribed), period, resolution, licence, origin, what it supports, value and limits. The table below covers only the datasets already used by analyses.
+
 | Dataset | Content | License / terms | Known limits | Used in |
 |---|---|---|---|---|
 | `almeria_wct` (Zenodo 10806201) | 165 steady points, CIEMAT-PSA pilot wet tower: ambient T/RH, water in/out T, flow, fan %, water consumed | CC BY 4.0; cite Serrano et al., Energy 303 (2024) 131844 | No pressure, fan power, exit air or makeup temperature; README says 132 points, files hold 165; airflow correlation consistent only when read in Hz | `examples/almeria_tower.py` → `docs/tower_validation.txt` |
