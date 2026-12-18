@@ -8,12 +8,15 @@ Hover: native <title> tooltips on markers, bars and lines.
 from __future__ import annotations
 
 import html
+import itertools
 import math
 
 import numpy as np
 
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#ececec", "#bdbdbd"
 FONT = 'font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif"'
+
+_CLIP_IDS = itertools.count(1)
 
 
 def esc(s):
@@ -140,8 +143,9 @@ def chart(series, *, w=440, h=250, xlabel="", ylabel="", xlim=None, ylim=None, x
                  f'stroke-dasharray="3 3"/>')
         o.append(f'<text x="{ml + pw - 2}" y="{Y(v) - 4:.1f}" font-size="10" text-anchor="end" fill="{INK2}" '
                  f'{FONT}>{esc(label)}</text>')
-    o.append(f'<clipPath id="c{id(series)}"><rect x="{ml}" y="{mt}" width="{pw}" height="{ph}"/></clipPath>'
-             f'<g clip-path="url(#c{id(series)})">')
+    cid = next(_CLIP_IDS)                       # deterministic id: rebuilds are byte-identical
+    o.append(f'<clipPath id="c{cid}"><rect x="{ml}" y="{mt}" width="{pw}" height="{ph}"/></clipPath>'
+             f'<g clip-path="url(#c{cid})">')
     for s in series:
         x, y = np.asarray(s["x"], float), np.asarray(s["y"], float)
         kind, color = s.get("kind", "line"), s["color"]
